@@ -21,7 +21,7 @@ import {
 
 import "./App.css";
 
-const API_URL = "http://localhost:5000/api/expenses";
+const API_URL = "https://expense-tracker-api-0myg.onrender.com/api/expenses";
 
 function getCategoryIcon(category) {
     const icons = {
