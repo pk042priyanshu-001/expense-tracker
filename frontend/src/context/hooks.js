@@ -1,0 +1,30 @@
+// Contexts and the hooks that read them. Kept apart from the Provider
+// components so React Fast Refresh keeps working during development.
+import { createContext, useCallback, useContext } from "react";
+import { formatCurrency } from "../lib/format";
+
+export const AuthContext = createContext(null);
+export const ExpensesContext = createContext(null);
+export const ToastContext = createContext(null);
+
+function useRequired(context, name) {
+    const value = useContext(context);
+
+    if (!value) {
+        throw new Error(`${name} must be used inside its Provider`);
+    }
+
+    return value;
+}
+
+export const useAuth = () => useRequired(AuthContext, "useAuth");
+export const useExpenses = () => useRequired(ExpensesContext, "useExpenses");
+export const useToast = () => useRequired(ToastContext, "useToast");
+
+// Formats amounts in the signed-in user's chosen currency.
+export function useMoney() {
+    const { user } = useAuth();
+    const currency = user?.currency || "INR";
+
+    return useCallback((amount) => formatCurrency(amount, currency), [currency]);
+}
