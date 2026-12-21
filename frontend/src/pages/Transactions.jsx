@@ -1,40 +1,68 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router";
-import { useExpenses, useMoney } from "../context/hooks";
-import { ExpenseList } from "../components/ExpenseList";
-import { ExpensesStatus } from "../components/ExpensesStatus";
-import { filterExpenses, sumAmounts } from "../lib/format";
+import { useMoney, useTransactions } from "../context/hooks";
+import { TransactionList } from "../components/TransactionList";
+import { LoadStatus } from "../components/LoadStatus";
+import { filterTransactions, sumAmounts } from "../lib/format";
 
-export function Expenses() {
-    const { expenses } = useExpenses();
-    const { searchTerm, openEdit, removeExpense } = useOutletContext();
+const TABS = [
+    { id: "all", label: "All" },
+    { id: "expense", label: "Expenses" },
+    { id: "income", label: "Income" },
+];
+
+export function Transactions() {
+    const { transactions, expenses, incomes } = useTransactions();
+    const { searchTerm, openEdit, removeEntry } = useOutletContext();
     const money = useMoney();
+    const [tab, setTab] = useState("all");
 
-    const filtered = useMemo(() => filterExpenses(expenses, searchTerm), [expenses, searchTerm]);
+    const source = tab === "expense" ? expenses : tab === "income" ? incomes : transactions;
+    const filtered = useMemo(() => filterTransactions(source, searchTerm), [source, searchTerm]);
+
+    const income = sumAmounts(filtered.filter((e) => e.kind === "income"));
+    const spent = sumAmounts(filtered.filter((e) => e.kind === "expense"));
+
+    const summary =
+        tab === "expense"
+            ? `${money(spent)} spent`
+            : tab === "income"
+              ? `${money(income)} received`
+              : `${money(income)} in · ${money(spent)} out`;
 
     return (
-        <ExpensesStatus>
+        <LoadStatus>
             <section className="transactions-panel page-top">
                 <div className="panel-header">
                     <div>
-                        <h3>All expenses</h3>
-                        <p>
-                            {searchTerm
-                                ? `${money(sumAmounts(filtered))} across matching expenses`
-                                : "Manage your transactions"}
-                        </p>
+                        <h3>Transactions</h3>
+                        <p>{summary}{searchTerm ? " (matching your search)" : ""}</p>
                     </div>
                     <span className="transaction-count">{filtered.length} records</span>
                 </div>
 
-                <ExpenseList
-                    expenses={filtered}
+                <div className="tab-bar" role="tablist" aria-label="Filter transactions">
+                    {TABS.map(({ id, label }) => (
+                        <button
+                            key={id}
+                            role="tab"
+                            aria-selected={tab === id}
+                            className={tab === id ? "active" : ""}
+                            onClick={() => setTab(id)}
+                        >
+                            {label}
+                        </button>
+                    ))}
+                </div>
+
+                <TransactionList
+                    entries={filtered}
                     onEdit={openEdit}
-                    onDelete={removeExpense}
-                    emptyTitle={searchTerm ? "No matching expenses" : "No expenses yet"}
-                    emptyText={searchTerm ? "Try another search or add a new expense." : "Add your first expense to get started."}
+                    onDelete={removeEntry}
+                    emptyTitle={searchTerm ? "Nothing matches your search" : "Nothing here yet"}
+                    emptyText={searchTerm ? "Try another search." : "Use the Add buttons above to record money in or out."}
                 />
             </section>
-        </ExpensesStatus>
+        </LoadStatus>
     );
 }

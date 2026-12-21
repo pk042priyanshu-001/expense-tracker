@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { CalendarDays, LoaderCircle } from "lucide-react";
-import { useMoney } from "../context/hooks";
+import { useAuth, useMoney } from "../context/hooks";
 import { getCategoryIcon } from "../lib/constants";
-import { sumAmounts, toISODate } from "../lib/format";
+import { formatCompactCurrency, monthKey, sumAmounts, toISODate } from "../lib/format";
 
 export function StatCard({ icon: Icon, tone = "", label, value, tag, primary = false }) {
     return (
@@ -86,7 +86,7 @@ export function LastSevenDays({ expenses }) {
             result.push({
                 iso,
                 label: date.toLocaleDateString("en-IN", { weekday: "short" }),
-                total: sumAmounts(expenses.filter((e) => e.expense_date.slice(0, 10) === iso)),
+                total: sumAmounts(expenses.filter((e) => e.date === iso)),
             });
         }
 
@@ -130,5 +130,63 @@ export function LoadingPanel({ text = "Loading..." }) {
             <LoaderCircle size={28} className="spin" />
             <p>{text}</p>
         </div>
+    );
+}
+
+// Paired bars per month: income (green) next to spending (purple).
+export function MonthlyComparison({ expenses, incomes, months = 6 }) {
+    const { user } = useAuth();
+    const money = useMoney();
+
+    const data = useMemo(() => {
+        const now = new Date();
+        const result = [];
+
+        for (let back = months - 1; back >= 0; back--) {
+            const first = new Date(now.getFullYear(), now.getMonth() - back, 1);
+            const key = monthKey(toISODate(first));
+
+            result.push({
+                key,
+                label: first.toLocaleDateString("en-IN", { month: "short" }),
+                income: sumAmounts(incomes.filter((e) => monthKey(e.date) === key)),
+                spent: sumAmounts(expenses.filter((e) => monthKey(e.date) === key)),
+            });
+        }
+
+        return result;
+    }, [expenses, incomes, months]);
+
+    const max = Math.max(1, ...data.flatMap((m) => [m.income, m.spent]));
+    const height = (value) => (value > 0 ? `${Math.max(3, (value / max) * 100)}%` : "0%");
+
+    return (
+        <>
+            <div className="comparison-chart">
+                {data.map((m) => (
+                    <div
+                        className="comparison-month"
+                        key={m.key}
+                        role="img"
+                        aria-label={`${m.label}: income ${money(m.income)}, spent ${money(m.spent)}`}
+                    >
+                        <div className="comparison-bars">
+                            <div className="comparison-bar income" style={{ height: height(m.income) }}>
+                                {m.income > 0 && <span>{formatCompactCurrency(m.income, user.currency)}</span>}
+                            </div>
+                            <div className="comparison-bar spent" style={{ height: height(m.spent) }}>
+                                {m.spent > 0 && <span>{formatCompactCurrency(m.spent, user.currency)}</span>}
+                            </div>
+                        </div>
+                        <span className="chart-label">{m.label}</span>
+                    </div>
+                ))}
+            </div>
+
+            <div className="chart-legend">
+                <span><i className="income" /> Income</span>
+                <span><i className="spent" /> Spending</span>
+            </div>
+        </>
     );
 }

@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react";
 import { useOutletContext } from "react-router";
-import { CalendarDays, ChevronLeft, ChevronRight, Plus, Receipt, Wallet } from "lucide-react";
-import { useAuth, useExpenses, useMoney } from "../context/hooks";
-import { ExpenseList } from "../components/ExpenseList";
-import { ExpensesStatus } from "../components/ExpensesStatus";
+import { CalendarDays, ChevronLeft, ChevronRight, Plus, TrendingDown, TrendingUp } from "lucide-react";
+import { useAuth, useMoney, useTransactions } from "../context/hooks";
+import { TransactionList } from "../components/TransactionList";
+import { LoadStatus } from "../components/LoadStatus";
 import { StatCard } from "../components/Widgets";
 import {
     formatCompactCurrency,
     formatDate,
     formatLongDate,
     formatMonth,
+    monthKey,
     parseISODate,
     toISODate,
     todayISO,
@@ -35,10 +36,10 @@ function buildMonthGrid(year, month) {
     });
 }
 
-// 0 (nothing spent) to 4 (the month's biggest day): how dark to shade a day.
-function intensity(total, max) {
-    if (total <= 0 || max <= 0) return 0;
-    return Math.max(1, Math.ceil((total / max) * 4));
+// 0 (nothing spent) to 4 (the month's biggest spending day): how dark to shade a day.
+function intensity(spent, max) {
+    if (spent <= 0 || max <= 0) return 0;
+    return Math.max(1, Math.ceil((spent / max) * 4));
 }
 
 function monthOf(isoDate) {
@@ -46,51 +47,57 @@ function monthOf(isoDate) {
     return { year: date.getFullYear(), month: date.getMonth() };
 }
 
+function describeDay({ spent, income }, money) {
+    const parts = [];
+    if (spent > 0) parts.push(`${money(spent)} spent`);
+    if (income > 0) parts.push(`+${money(income)} received`);
+    return parts.length ? parts.join(" · ") : "Nothing recorded on this day";
+}
+
 export function Calendar() {
     const { user } = useAuth();
-    const { expenses } = useExpenses();
-    const { openAdd, openEdit, removeExpense } = useOutletContext();
+    const { transactions } = useTransactions();
+    const { openAdd, openEdit, removeEntry } = useOutletContext();
     const money = useMoney();
 
     const today = todayISO();
     const [selected, setSelected] = useState(today);
     const [view, setView] = useState(() => monthOf(today));
 
-    // Expenses grouped by day: "2026-12-21" -> { total, items }.
+    // Grouped by day: "2026-12-21" -> { spent, income, items } (items newest first).
     const byDate = useMemo(() => {
         const map = new Map();
 
-        for (const expense of expenses) {
-            const key = expense.expense_date.slice(0, 10);
-            const entry = map.get(key) || { total: 0, items: [] };
-            entry.total += Number(expense.amount);
-            entry.items.push(expense);
-            map.set(key, entry);
+        for (const entry of transactions) {
+            const day = map.get(entry.date) || { spent: 0, income: 0, items: [] };
+            day[entry.kind === "income" ? "income" : "spent"] += Number(entry.amount);
+            day.items.push(entry);
+            map.set(entry.date, day);
         }
 
         return map;
-    }, [expenses]);
+    }, [transactions]);
 
     const cells = useMemo(() => buildMonthGrid(view.year, view.month), [view]);
 
     const monthStats = useMemo(() => {
-        const prefix = toISODate(new Date(view.year, view.month, 1)).slice(0, 7); // "2026-12"
-        let total = 0;
-        let count = 0;
+        const key = monthKey(toISODate(new Date(view.year, view.month, 1)));
+        let spent = 0;
+        let income = 0;
         let biggest = null;
 
-        for (const [date, entry] of byDate) {
-            if (!date.startsWith(prefix)) continue;
+        for (const [date, day] of byDate) {
+            if (monthKey(date) !== key) continue;
 
-            total += entry.total;
-            count += entry.items.length;
+            spent += day.spent;
+            income += day.income;
 
-            if (!biggest || entry.total > biggest.total) {
-                biggest = { date, total: entry.total };
+            if (day.spent > 0 && (!biggest || day.spent > biggest.spent)) {
+                biggest = { date, spent: day.spent };
             }
         }
 
-        return { total, count, biggest };
+        return { spent, income, biggest };
     }, [byDate, view]);
 
     const changeMonth = (delta) => {
@@ -111,39 +118,42 @@ export function Calendar() {
         }
     };
 
-    const selectedEntry = byDate.get(selected);
+    const empty = { spent: 0, income: 0, items: [] };
+    const selectedDay = byDate.get(selected) || empty;
     const monthName = formatMonth(view.year, view.month);
-    const maxDay = monthStats.biggest?.total || 0;
+    const shortMonth = monthName.split(" ")[0];
+    const maxSpent = monthStats.biggest?.spent || 0;
+    const compact = (amount) => formatCompactCurrency(amount, user.currency);
 
     return (
         <>
             <section className="welcome">
                 <p className="eyebrow">CALENDAR</p>
-                <h1>Your spending, day by day</h1>
-                <p>Pick a day to see what you spent.</p>
+                <h1>Your money, day by day</h1>
+                <p>Pick a day to see what came in and went out.</p>
             </section>
 
-            <ExpensesStatus>
+            <LoadStatus>
                 <section className="stats-grid">
                     <StatCard
-                        primary
-                        icon={Wallet}
-                        label={`Spent in ${monthName.split(" ")[0]}`}
-                        value={money(monthStats.total)}
+                        icon={TrendingUp}
+                        tone="green"
+                        label={`Income in ${shortMonth}`}
+                        value={money(monthStats.income)}
                         tag="This month"
                     />
                     <StatCard
-                        icon={Receipt}
-                        tone="purple"
-                        label="Expenses"
-                        value={monthStats.count}
+                        primary
+                        icon={TrendingDown}
+                        label={`Spent in ${shortMonth}`}
+                        value={money(monthStats.spent)}
                         tag="This month"
                     />
                     <StatCard
                         icon={CalendarDays}
-                        tone="green"
-                        label="Biggest day"
-                        value={monthStats.biggest ? money(monthStats.biggest.total) : "N/A"}
+                        tone="purple"
+                        label="Biggest spending day"
+                        value={monthStats.biggest ? money(monthStats.biggest.spent) : "N/A"}
                         tag={monthStats.biggest ? formatDate(monthStats.biggest.date) : "This month"}
                     />
                 </section>
@@ -184,13 +194,11 @@ export function Calendar() {
                             ))}
 
                             {cells.map((cell) => {
-                                const entry = byDate.get(cell.iso);
-                                const total = entry?.total || 0;
-                                const count = entry?.items.length || 0;
+                                const day = byDate.get(cell.iso) || empty;
 
                                 const classes = [
                                     "calendar-day",
-                                    `level-${cell.inMonth ? intensity(total, maxDay) : 0}`,
+                                    `level-${cell.inMonth ? intensity(day.spent, maxSpent) : 0}`,
                                     cell.inMonth ? "" : "outside",
                                     cell.iso === today ? "today" : "",
                                     cell.iso === selected ? "selected" : "",
@@ -202,27 +210,25 @@ export function Calendar() {
                                         className={classes}
                                         onClick={() => selectDay(cell)}
                                         aria-pressed={cell.iso === selected}
-                                        aria-label={`${formatLongDate(cell.iso)}: ${
-                                            count ? `${money(total)} across ${count} expense${count > 1 ? "s" : ""}` : "no expenses"
-                                        }`}
+                                        aria-label={`${formatLongDate(cell.iso)}: ${describeDay(day, money)}`}
                                     >
                                         <span className="day-number">{cell.day}</span>
-                                        {total > 0 && (
-                                            <span className="day-amount">
-                                                {formatCompactCurrency(total, user.currency)}
-                                            </span>
-                                        )}
+                                        <span className="day-amounts">
+                                            {day.income > 0 && <span className="day-income">+{compact(day.income)}</span>}
+                                            {day.spent > 0 && <span className="day-amount">{compact(day.spent)}</span>}
+                                        </span>
                                     </button>
                                 );
                             })}
                         </div>
 
                         <div className="calendar-legend" aria-hidden="true">
-                            <span>Less</span>
+                            <span className="legend-income">+ green = income</span>
+                            <span>Spending: less</span>
                             {[0, 1, 2, 3, 4].map((level) => (
                                 <i key={level} className={`level-${level}`} />
                             ))}
-                            <span>More</span>
+                            <span>more</span>
                         </div>
                     </div>
 
@@ -230,31 +236,31 @@ export function Calendar() {
                         <div className="panel-header">
                             <div>
                                 <h3>{formatLongDate(selected)}</h3>
-                                <p>
-                                    {selectedEntry
-                                        ? `${money(selectedEntry.total)} across ${selectedEntry.items.length} expense${
-                                              selectedEntry.items.length > 1 ? "s" : ""
-                                          }`
-                                        : "Nothing spent on this day"}
-                                </p>
+                                <p>{describeDay(selectedDay, money)}</p>
                             </div>
+                        </div>
 
-                            <button className="btn btn-secondary btn-small" onClick={() => openAdd(selected)}>
+                        <div className="day-actions">
+                            <button className="btn btn-secondary btn-small" onClick={() => openAdd("expense", selected)}>
                                 <Plus size={15} />
-                                Add
+                                Expense
+                            </button>
+                            <button className="btn btn-secondary btn-small income" onClick={() => openAdd("income", selected)}>
+                                <Plus size={15} />
+                                Income
                             </button>
                         </div>
 
-                        <ExpenseList
-                            expenses={selectedEntry?.items || []}
+                        <TransactionList
+                            entries={selectedDay.items}
                             onEdit={openEdit}
-                            onDelete={removeExpense}
-                            emptyTitle="No expenses"
-                            emptyText="Use Add to record something for this day."
+                            onDelete={removeEntry}
+                            emptyTitle="Nothing on this day"
+                            emptyText="Use the buttons above to add an expense or income for this day."
                         />
                     </div>
                 </section>
-            </ExpensesStatus>
+            </LoadStatus>
         </>
     );
 }

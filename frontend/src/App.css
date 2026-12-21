@@ -1334,6 +1334,219 @@ button:focus-visible {
     flex-shrink: 0;
 }
 
+/* INCOME */
+
+.add-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.add-button.income {
+    background: white;
+    color: #15966b;
+    border: 1px solid #bfe9d6;
+    box-shadow: none;
+}
+
+.add-button.income:hover {
+    background: #f0fbf6;
+}
+
+.btn-primary.btn-income {
+    background: #15966b;
+}
+
+.btn-primary.btn-income:not(:disabled):hover {
+    background: #10805b;
+}
+
+.btn.income {
+    color: #15966b;
+}
+
+.transaction-row.income .transaction-icon {
+    background: #e6f8ef;
+    color: #15966b;
+}
+
+.transaction-amount {
+    white-space: nowrap;
+}
+
+.transaction-row.income .transaction-amount {
+    color: #15966b;
+}
+
+.segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 20px;
+    background: #f3f4f7;
+    border-radius: 11px;
+}
+
+.segmented button {
+    border: none;
+    background: transparent;
+    padding: 9px;
+    border-radius: 8px;
+    font-weight: 700;
+    color: #6e7584;
+}
+
+.segmented button.active {
+    background: white;
+    box-shadow: 0 1px 4px rgba(23, 32, 51, 0.1);
+}
+
+.segmented button.active.expense {
+    color: #6d4aff;
+}
+
+.segmented button.active.income {
+    color: #15966b;
+}
+
+.tab-bar {
+    display: flex;
+    gap: 6px;
+    padding: 12px 23px;
+    border-bottom: 1px solid #eef0f3;
+}
+
+.tab-bar button {
+    border: 1px solid #e1e4ea;
+    background: white;
+    color: #4f5665;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tab-bar button.active {
+    background: #6d4aff;
+    border-color: #6d4aff;
+    color: white;
+}
+
+.section-gap {
+    margin-top: 16px;
+}
+
+/* INCOME VS SPENDING CHART */
+
+.comparison-chart {
+    display: flex;
+    gap: 14px;
+    height: 210px;
+    margin-top: 22px;
+}
+
+.comparison-month {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.comparison-bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    border-bottom: 1px solid #eceef2;
+    padding-top: 16px;
+}
+
+.comparison-bar {
+    width: min(30px, 42%);
+    border-radius: 5px 5px 0 0;
+    position: relative;
+}
+
+.comparison-bar.income {
+    background: #34c38f;
+}
+
+.comparison-bar.spent {
+    background: #7355ef;
+}
+
+.comparison-bar span {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 3px;
+    font-size: 9px;
+    font-weight: 600;
+    color: #6e7584;
+    white-space: nowrap;
+}
+
+.chart-legend {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 11px;
+    color: #6e7584;
+}
+
+.chart-legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: -1px;
+}
+
+.chart-legend i.income {
+    background: #34c38f;
+}
+
+.chart-legend i.spent {
+    background: #7355ef;
+}
+
+/* CALENDAR INCOME */
+
+.day-amounts {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.day-income {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f8a5f;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.legend-income {
+    color: #0f8a5f;
+    font-weight: 600;
+    margin-right: auto !important;
+}
+
+.day-actions {
+    display: flex;
+    gap: 8px;
+    padding: 12px 23px;
+    border-bottom: 1px solid #eef0f3;
+}
+
 /* RESPONSIVE */
 
 @media (max-width: 1000px) {
@@ -1431,6 +1644,28 @@ button:focus-visible {
     .mobile-nav .nav-item {
         padding: 8px 4px;
         font-size: 10px;
+    }
+
+    /* On phones the single "+" opens the dialog, which has an Expense/Income switch. */
+    .add-button.income {
+        display: none;
+    }
+
+    .day-income {
+        font-size: 9px;
+        letter-spacing: -0.2px;
+    }
+
+    .comparison-chart {
+        gap: 6px;
+    }
+
+    .comparison-bar span {
+        display: none;
+    }
+
+    .tab-bar {
+        padding: 12px 14px;
     }
 
     .toast-stack {

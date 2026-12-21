@@ -1,12 +1,12 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { AuthProvider } from "./context/AuthProvider";
-import { ExpensesProvider } from "./context/ExpensesProvider";
+import { TransactionsProvider } from "./context/TransactionsProvider";
 import { ToastProvider } from "./context/ToastProvider";
 import { useAuth } from "./context/hooks";
 import { AppLayout } from "./components/AppLayout";
 import { FullPageLoader, OfflineScreen } from "./components/FullPageStatus";
 import { Dashboard } from "./pages/Dashboard";
-import { Expenses } from "./pages/Expenses";
+import { Transactions } from "./pages/Transactions";
 import { Analytics } from "./pages/Analytics";
 import { Calendar } from "./pages/Calendar";
 import { Settings } from "./pages/Settings";
@@ -47,14 +47,16 @@ function AppRoutes() {
             <Route
                 element={
                     <RequireAuth>
-                        <ExpensesProvider>
+                        <TransactionsProvider>
                             <AppLayout />
-                        </ExpensesProvider>
+                        </TransactionsProvider>
                     </RequireAuth>
                 }
             >
                 <Route index element={<Dashboard />} />
-                <Route path="expenses" element={<Expenses />} />
+                <Route path="transactions" element={<Transactions />} />
+                {/* Old address from before income existed. */}
+                <Route path="expenses" element={<Navigate to="/transactions" replace />} />
                 <Route path="calendar" element={<Calendar />} />
                 <Route path="analytics" element={<Analytics />} />
                 <Route path="settings" element={<Settings />} />

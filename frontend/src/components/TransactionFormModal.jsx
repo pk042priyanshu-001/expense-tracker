@@ -1,29 +1,35 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { CATEGORIES, currencySymbol } from "../lib/constants";
+import { KINDS, currencySymbol } from "../lib/constants";
 import { todayISO } from "../lib/format";
 
-function initialValues(expense, defaultDate) {
-    if (!expense) {
-        return { amount: "", category: "", description: "", expense_date: defaultDate || todayISO() };
+function initialValues(entry, kind, defaultDate) {
+    if (!entry) {
+        return { amount: "", category: "", description: "", date: defaultDate || todayISO() };
     }
 
     return {
-        amount: String(Number(expense.amount)),
+        amount: String(Number(entry.amount)),
         // Old records may use a category that no longer exists: make them pick again.
-        category: CATEGORIES.includes(expense.category) ? expense.category : "",
-        description: expense.description || "",
-        expense_date: expense.expense_date.slice(0, 10),
+        category: KINDS[kind].categories.includes(entry.category) ? entry.category : "",
+        description: entry.description || "",
+        date: entry.date,
     };
 }
 
-// One dialog for both adding and editing (pass `expense` to edit).
-// `defaultDate` ("YYYY-MM-DD") pre-fills the date when adding, e.g. from the calendar.
-export function ExpenseFormModal({ expense, defaultDate, currency, onSubmit, onClose }) {
-    const isEdit = Boolean(expense);
-    const [values, setValues] = useState(() => initialValues(expense, defaultDate));
+// One dialog for adding or editing an expense or an income.
+//   entry:       the entry to edit (has `kind`), or null to add a new one
+//   defaultKind: "expense" | "income" when adding (can be switched in the dialog)
+//   defaultDate: "YYYY-MM-DD" to pre-fill when adding, e.g. from the calendar
+export function TransactionFormModal({ entry, defaultKind = "expense", defaultDate, currency, onSubmit, onClose }) {
+    const isEdit = Boolean(entry);
+    const [kind, setKind] = useState(entry?.kind || defaultKind);
+    const [values, setValues] = useState(() => initialValues(entry, entry?.kind || defaultKind, defaultDate));
     const [error, setError] = useState(null);
     const [saving, setSaving] = useState(false);
+
+    const config = KINDS[kind];
+    const noun = config.label.toLowerCase();
 
     useEffect(() => {
         const onKey = (event) => event.key === "Escape" && onClose();
@@ -33,13 +39,20 @@ export function ExpenseFormModal({ expense, defaultDate, currency, onSubmit, onC
 
     const set = (field) => (event) => setValues({ ...values, [field]: event.target.value });
 
+    const switchKind = (next) => {
+        setKind(next);
+        // Categories differ between expenses and income.
+        setValues((current) => ({ ...current, category: "" }));
+        setError(null);
+    };
+
     const handleSubmit = async (event) => {
         event.preventDefault();
         setSaving(true);
         setError(null);
 
         try {
-            await onSubmit({ ...values, description: values.description.trim() });
+            await onSubmit(kind, { ...values, description: values.description.trim() });
         } catch (err) {
             setError(err.message);
             setSaving(false);
@@ -48,17 +61,36 @@ export function ExpenseFormModal({ expense, defaultDate, currency, onSubmit, onC
 
     return (
         <div className="modal-overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-            <div className="modal" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+            <div className="modal" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
                 <div className="modal-header">
                     <div>
                         <p className="eyebrow">{isEdit ? "EDIT TRANSACTION" : "NEW TRANSACTION"}</p>
-                        <h2 id="expense-modal-title">{isEdit ? "Edit expense" : "Add expense"}</h2>
+                        <h2 id="entry-modal-title">
+                            {isEdit ? `Edit ${noun}` : `Add ${noun}`}
+                        </h2>
                     </div>
 
                     <button className="close-button" onClick={onClose} aria-label="Close">
                         <X size={20} />
                     </button>
                 </div>
+
+                {!isEdit && (
+                    <div className="segmented" role="tablist" aria-label="Transaction type">
+                        {Object.entries(KINDS).map(([key, { label }]) => (
+                            <button
+                                key={key}
+                                type="button"
+                                role="tab"
+                                aria-selected={kind === key}
+                                className={`${kind === key ? "active" : ""} ${key}`}
+                                onClick={() => switchKind(key)}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
+                )}
 
                 <form className="form" onSubmit={handleSubmit}>
                     <label>
@@ -81,10 +113,10 @@ export function ExpenseFormModal({ expense, defaultDate, currency, onSubmit, onC
                     </label>
 
                     <label>
-                        Category
+                        {config.categoryLabel}
                         <select value={values.category} onChange={set("category")} required>
-                            <option value="">Select category</option>
-                            {CATEGORIES.map((category) => (
+                            <option value="">Select {config.categoryLabel.toLowerCase()}</option>
+                            {config.categories.map((category) => (
                                 <option key={category} value={category}>
                                     {category}
                                 </option>
@@ -93,26 +125,26 @@ export function ExpenseFormModal({ expense, defaultDate, currency, onSubmit, onC
                     </label>
 
                     <label>
-                        Description
+                        Description{config.descriptionRequired ? "" : " (optional)"}
                         <input
                             type="text"
-                            placeholder="What did you spend on?"
+                            placeholder={kind === "income" ? "e.g. December salary" : "What did you spend on?"}
                             maxLength={200}
                             value={values.description}
                             onChange={set("description")}
-                            required
+                            required={config.descriptionRequired}
                         />
                     </label>
 
                     <label>
                         Date
-                        <input type="date" value={values.expense_date} onChange={set("expense_date")} required />
+                        <input type="date" value={values.date} onChange={set("date")} required />
                     </label>
 
                     {error && <p className="form-error">{error}</p>}
 
-                    <button className="btn btn-primary" type="submit" disabled={saving}>
-                        {saving ? "Saving..." : isEdit ? "Save changes" : "Add expense"}
+                    <button className={`btn btn-primary ${kind === "income" ? "btn-income" : ""}`} type="submit" disabled={saving}>
+                        {saving ? "Saving..." : isEdit ? "Save changes" : `Add ${noun}`}
                     </button>
                 </form>
             </div>

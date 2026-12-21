@@ -1,13 +1,30 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
-import { sortExpenses } from "../lib/format";
-import { ExpensesContext } from "./hooks";
+import { KINDS } from "../lib/constants";
+import { sortByDate } from "../lib/format";
+import { TransactionsContext } from "./hooks";
 
-// Holds the signed-in user's expenses and the actions that change them.
-// Mounted only inside the signed-in part of the app, so it starts fresh for
-// every login.
-export function ExpensesProvider({ children }) {
-    const [expenses, setExpenses] = useState([]);
+// The API uses expense_date / income_date. In the app every entry gets the same
+// shape: { ...row, kind: "expense" | "income", date: "YYYY-MM-DD" }, so lists,
+// the calendar and the form can treat both kinds alike.
+function normalise(kind, row) {
+    return { ...row, kind, date: String(row[KINDS[kind].dateField]).slice(0, 10) };
+}
+
+function toPayload(kind, values) {
+    return {
+        amount: values.amount,
+        category: values.category,
+        description: values.description,
+        [KINDS[kind].dateField]: values.date,
+    };
+}
+
+// Holds the signed-in user's expenses and incomes and the actions that change
+// them. Mounted only inside the signed-in part of the app, so it starts fresh
+// for every login.
+export function TransactionsProvider({ children }) {
+    const [entries, setEntries] = useState({ expense: [], income: [] });
     const [status, setStatus] = useState("loading");
     const [error, setError] = useState(null);
     const [reloadKey, setReloadKey] = useState(0);
@@ -15,10 +32,13 @@ export function ExpensesProvider({ children }) {
     useEffect(() => {
         let active = true;
 
-        api.get("/expenses")
-            .then((data) => {
+        Promise.all([api.get(KINDS.expense.path), api.get(KINDS.income.path)])
+            .then(([expenseRows, incomeRows]) => {
                 if (active) {
-                    setExpenses(sortExpenses(data));
+                    setEntries({
+                        expense: sortByDate(expenseRows.map((row) => normalise("expense", row))),
+                        income: sortByDate(incomeRows.map((row) => normalise("income", row))),
+                    });
                     setStatus("ready");
                 }
             })
@@ -40,29 +60,41 @@ export function ExpensesProvider({ children }) {
         setReloadKey((n) => n + 1);
     }, []);
 
-    const addExpense = useCallback(async (values) => {
-        const created = await api.post("/expenses", values);
-        setExpenses((current) => sortExpenses([created, ...current]));
-        return created;
+    // Creates when `id` is missing, otherwise updates.
+    const saveEntry = useCallback(async (kind, values, id) => {
+        const { path } = KINDS[kind];
+        const row = id
+            ? await api.put(`${path}/${id}`, toPayload(kind, values))
+            : await api.post(path, toPayload(kind, values));
+        const saved = normalise(kind, row);
+
+        setEntries((current) => ({
+            ...current,
+            [kind]: sortByDate(id ? current[kind].map((e) => (e.id === id ? saved : e)) : [saved, ...current[kind]]),
+        }));
+
+        return saved;
     }, []);
 
-    const updateExpense = useCallback(async (id, values) => {
-        const updated = await api.put(`/expenses/${id}`, values);
-        setExpenses((current) =>
-            sortExpenses(current.map((expense) => (expense.id === id ? updated : expense)))
-        );
-        return updated;
-    }, []);
-
-    const deleteExpense = useCallback(async (id) => {
-        await api.delete(`/expenses/${id}`);
-        setExpenses((current) => current.filter((expense) => expense.id !== id));
+    const deleteEntry = useCallback(async (kind, id) => {
+        await api.delete(`${KINDS[kind].path}/${id}`);
+        setEntries((current) => ({ ...current, [kind]: current[kind].filter((e) => e.id !== id) }));
     }, []);
 
     const value = useMemo(
-        () => ({ expenses, status, error, reload, addExpense, updateExpense, deleteExpense }),
-        [expenses, status, error, reload, addExpense, updateExpense, deleteExpense]
+        () => ({
+            expenses: entries.expense,
+            incomes: entries.income,
+            // Both kinds together, newest first.
+            transactions: sortByDate([...entries.expense, ...entries.income]),
+            status,
+            error,
+            reload,
+            saveEntry,
+            deleteEntry,
+        }),
+        [entries, status, error, reload, saveEntry, deleteEntry]
     );
 
-    return <ExpensesContext.Provider value={value}>{children}</ExpensesContext.Provider>;
+    return <TransactionsContext.Provider value={value}>{children}</TransactionsContext.Provider>;
 }
