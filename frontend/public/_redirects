@@ -1,0 +1,4 @@
+# Netlify: send API calls to the Render backend (same-site, so cookies just work),
+# and let React Router handle every other URL.
+/api/*  https://expense-tracker-api-0myg.onrender.com/api/:splat  200
+/*      /index.html                                               200
