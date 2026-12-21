@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, onUnauthorized } from "../api";
 import { AuthContext } from "./hooks";
 
+// Pauses between retries while the server wakes from sleep (about 2 minutes in total).
+const WAKE_RETRY_DELAYS = [2000, 4000, 6000, 8000, 10000];
+
 // status: "loading" while we ask the server who is signed in,
 //         "offline" if the server couldn't be reached,
 //         "ready" once we know (user may be null = signed out).
@@ -12,23 +15,39 @@ export function AuthProvider({ children }) {
 
     useEffect(() => {
         let active = true;
+        let timer;
 
-        api.get("/auth/me")
-            .then((data) => {
-                if (active) {
-                    setUser(data.user);
-                    setStatus("ready");
-                }
-            })
-            .catch((error) => {
-                if (active) {
+        const check = (tries) => {
+            api.get("/auth/me")
+                .then((data) => {
+                    if (active) {
+                        setUser(data.user);
+                        setStatus("ready");
+                    }
+                })
+                .catch((error) => {
+                    if (!active) return;
+
+                    // Network error or 502/503/504: the sleeping Render server is
+                    // probably still waking up (Netlify's proxy gives up before it
+                    // does). Keep the loader up and try again.
+                    const waking = error.status === 0 || error.status >= 500;
+
+                    if (waking && tries < WAKE_RETRY_DELAYS.length) {
+                        timer = setTimeout(() => check(tries + 1), WAKE_RETRY_DELAYS[tries]);
+                        return;
+                    }
+
                     setUser(null);
                     setStatus(error.status === 401 ? "ready" : "offline");
-                }
-            });
+                });
+        };
+
+        check(0);
 
         return () => {
             active = false;
+            clearTimeout(timer);
         };
     }, [attempt]);
 

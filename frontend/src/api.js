@@ -3,7 +3,7 @@
 // VITE_API_URL is only needed when the API lives on a different site than the
 // frontend. By default calls go to "/api" on the same site: in development
 // Vite forwards them to the backend (see vite.config.js), and in production the
-// host's rewrite rule does (see vercel.json / public/_redirects).
+// Netlify rewrite rule does (see public/_redirects).
 const BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
 
 export class ApiError extends Error {

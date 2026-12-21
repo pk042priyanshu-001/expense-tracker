@@ -75,23 +75,30 @@ This adds the `users` and `password_reset_tokens` tables and a `user_id` column 
 | --- | --- |
 | `NODE_ENV` | `production` |
 | `JWT_SECRET` | output of `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-| `APP_URL` | your frontend URL, e.g. `https://expensely.vercel.app` |
+| `APP_URL` | your Netlify URL, e.g. `https://your-site.netlify.app` (no trailing slash) |
 | `CORS_ORIGINS` | same as `APP_URL` |
 | `RESEND_API_KEY` | from resend.com |
 | `EMAIL_FROM` | `Expensely <onboarding@resend.dev>` (until you verify a domain in Resend) |
-| `TRUST_PROXY` | `2` if the frontend proxies `/api` (Vercel or Netlify), otherwise `1` |
+| `TRUST_PROXY` | `2` (visitor → Netlify → Render) |
 | `DB_*` or `DATABASE_URL` | your Neon details (already set) |
 
 Start command: `npm start`. Health check path: `/api/health`.
 
-### 3. Frontend
+### 3. Frontend on Netlify
 
-The frontend calls `/api` on its own domain, and the host forwards those calls to Render. Because the browser then sees a single site, the login cookie works in every browser, including Safari.
+The frontend calls `/api` on its own Netlify domain, and Netlify forwards those calls to Render using the rule in `frontend/public/_redirects`. Because the browser sees a single site, the login cookie works in every browser, including Safari.
 
-- **Vercel:** `frontend/vercel.json` already contains the rewrite rule.
-- **Netlify:** `frontend/public/_redirects` already contains the rewrite rule.
+Netlify build settings (Site configuration → Build & deploy):
 
-If the API's Render URL changes, update it in both files.
+| Setting | Value |
+| --- | --- |
+| Base directory | `frontend` |
+| Build command | `npm run build` |
+| Publish directory | `frontend/dist` |
+
+Do **not** set `VITE_API_URL` on Netlify. If one is left over from before, delete it. If the API's Render URL ever changes, update it in `frontend/public/_redirects`.
+
+The free Render plan sleeps after about 15 minutes without traffic, and Netlify's proxy may give up before Render wakes. The app retries for about 2 minutes, with a "Waking up the server" message, before it shows an error.
 
 ### 4. Claim your old expenses (once)
 
