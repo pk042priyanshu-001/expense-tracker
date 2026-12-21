@@ -47,7 +47,9 @@ function createApp() {
     app.use("/api", rateLimits.api, requireCustomHeader);
     app.use("/api/auth", require("./routes/auth"));
     app.use("/api/users", require("./routes/users"));
-    app.use("/api/expenses", require("./routes/expenses"));
+    const { expensesRouter, incomesRouter } = require("./routes/entries");
+    app.use("/api/expenses", expensesRouter);
+    app.use("/api/incomes", incomesRouter);
 
     app.use(notFound);
     app.use(errorHandler);

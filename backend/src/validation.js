@@ -4,6 +4,7 @@ const { z } = require("zod");
 const { HttpError } = require("./errors");
 
 const CATEGORIES = ["Food", "Travel", "Shopping", "Entertainment", "Bills", "Other"];
+const INCOME_SOURCES = ["Salary", "Freelance", "Business", "Investments", "Gift", "Refund", "Other"];
 const CURRENCIES = ["INR", "USD", "EUR"];
 
 const email = z
@@ -40,6 +41,11 @@ const expenseDate = z.iso
     .date("Date must be in YYYY-MM-DD format")
     .refine((value) => value >= "1970-01-01" && value <= "2100-12-31", "Date is out of range");
 
+const description = z
+    .string()
+    .trim()
+    .max(200, "Description must be 200 characters or fewer");
+
 const schemas = {
     signup: z.object({ name, email, password: newPassword }),
 
@@ -74,12 +80,16 @@ const schemas = {
     expense: z.object({
         amount,
         category: z.enum(CATEGORIES, "Choose a valid category"),
-        description: z
-            .string()
-            .trim()
-            .min(1, "Description is required")
-            .max(200, "Description must be 200 characters or fewer"),
+        description: description.min(1, "Description is required"),
         expense_date: expenseDate,
+    }),
+
+    // Description is optional for income: "Salary" often says it all.
+    income: z.object({
+        amount,
+        category: z.enum(INCOME_SOURCES, "Choose a valid income source"),
+        description: description.optional().default("").transform((value) => value || null),
+        income_date: expenseDate,
     }),
 
     id: z.coerce.number().int().positive().max(2147483647),
@@ -103,4 +113,4 @@ function validate(schema, data) {
     return result.data;
 }
 
-module.exports = { schemas, validate, CATEGORIES, CURRENCIES };
+module.exports = { schemas, validate, CATEGORIES, INCOME_SOURCES, CURRENCIES };

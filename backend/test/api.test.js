@@ -336,3 +336,93 @@ describe("misc", () => {
         assert.equal(res.status, 400);
     });
 });
+
+describe("incomes", () => {
+    const sampleIncome = {
+        amount: "60000",
+        category: "Salary",
+        description: "December salary",
+        income_date: "2026-12-01",
+    };
+
+    test("require sign in", async () => {
+        assert.equal((await request(ctx.app).get("/api/incomes")).status, 401);
+    });
+
+    test("full create / read / update / delete", async () => {
+        const { browser } = await signUp(ctx.app, { email: "earner@example.com" });
+
+        const created = await browser.post("/api/incomes", sampleIncome);
+        assert.equal(created.status, 201);
+        assert.equal(created.body.income_date, "2026-12-01");
+        assert.equal(Number(created.body.amount), 60000);
+
+        const updated = await browser.put(`/api/incomes/${created.body.id}`, {
+            ...sampleIncome,
+            category: "Freelance",
+            amount: "8000.50",
+        });
+        assert.equal(updated.status, 200);
+        assert.equal(updated.body.category, "Freelance");
+        assert.equal(updated.body.amount, "8000.50");
+
+        assert.equal((await browser.get("/api/incomes")).body.length, 1);
+        assert.equal((await browser.get("/api/expenses")).body.length, 0, "income is not an expense");
+
+        assert.equal((await browser.delete(`/api/incomes/${created.body.id}`)).status, 204);
+        assert.equal((await browser.get("/api/incomes")).body.length, 0);
+    });
+
+    test("description is optional for income", async () => {
+        const { browser } = await signUp(ctx.app, { email: "nodesc@example.com" });
+
+        const withoutDescription = await browser.post("/api/incomes", {
+            amount: 500,
+            category: "Gift",
+            income_date: "2026-12-10",
+        });
+        assert.equal(withoutDescription.status, 201);
+        assert.equal(withoutDescription.body.description, null);
+
+        const blank = await browser.post("/api/incomes", { ...sampleIncome, description: "   " });
+        assert.equal(blank.status, 201);
+        assert.equal(blank.body.description, null);
+    });
+
+    test("users can never see or change each other's income", async () => {
+        const owner = await signUp(ctx.app, { email: "rich@example.com" });
+        const other = await signUp(ctx.app, { email: "curious@example.com" });
+
+        const income = (await owner.browser.post("/api/incomes", sampleIncome)).body;
+
+        assert.deepEqual((await other.browser.get("/api/incomes")).body, []);
+        assert.equal((await other.browser.put(`/api/incomes/${income.id}`, sampleIncome)).status, 404);
+        assert.equal((await other.browser.delete(`/api/incomes/${income.id}`)).status, 404);
+        assert.equal((await owner.browser.get("/api/incomes")).body.length, 1);
+    });
+
+    test("rejects invalid income", async () => {
+        const { browser } = await signUp(ctx.app, { email: "badincome@example.com" });
+
+        for (const override of [
+            { amount: 0 },
+            { amount: "1.234" },
+            { category: "Food" },
+            { category: "Lottery" },
+            { income_date: "2026-13-01" },
+            { description: "x".repeat(201) },
+        ]) {
+            const res = await browser.post("/api/incomes", { ...sampleIncome, ...override });
+            assert.equal(res.status, 400, `expected 400 for ${JSON.stringify(override)}`);
+        }
+    });
+
+    test("deleting the account deletes its income", async () => {
+        const { browser, user } = await signUp(ctx.app, { email: "gone@example.com" });
+        await browser.post("/api/incomes", sampleIncome);
+        await browser.delete("/api/users/me", { password: "password123" });
+
+        const left = await ctx.pool.query("SELECT count(*)::int AS n FROM incomes WHERE user_id = $1", [user.id]);
+        assert.equal(left.rows[0].n, 0);
+    });
+});
