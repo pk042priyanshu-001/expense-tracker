@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
-import { BarChart3, LayoutDashboard, LogOut, Plus, Receipt, Search, Settings } from "lucide-react";
+import { BarChart3, CalendarDays, LayoutDashboard, LogOut, Plus, Receipt, Search, Settings } from "lucide-react";
 import { useAuth, useExpenses, useToast } from "../context/hooks";
 import { ExpenseFormModal } from "./ExpenseFormModal";
 
 const NAV_ITEMS = [
     { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
     { to: "/expenses", label: "Expenses", icon: Receipt },
+    { to: "/calendar", label: "Calendar", icon: CalendarDays },
     { to: "/analytics", label: "Analytics", icon: BarChart3 },
     { to: "/settings", label: "Settings", icon: Settings },
 ];
@@ -24,12 +25,13 @@ export function AppLayout() {
     const location = useLocation();
 
     const [searchTerm, setSearchTerm] = useState("");
-    // null = closed, { expense: null } = adding, { expense } = editing.
+    // null = closed, { expense: null, date? } = adding, { expense } = editing.
     const [editor, setEditor] = useState(null);
 
     const showSearch = location.pathname === "/" || location.pathname === "/expenses";
 
-    const openAdd = () => setEditor({ expense: null });
+    // `date` ("YYYY-MM-DD") is optional: the calendar passes the selected day.
+    const openAdd = (date) => setEditor({ expense: null, date });
     const openEdit = (expense) => setEditor({ expense });
 
     const saveExpense = async (values) => {
@@ -113,7 +115,7 @@ export function AppLayout() {
                         <div />
                     )}
 
-                    <button className="add-button" onClick={openAdd}>
+                    <button className="add-button" onClick={() => openAdd()}>
                         <Plus size={18} />
                         <span>Add Expense</span>
                     </button>
@@ -134,6 +136,7 @@ export function AppLayout() {
             {editor && (
                 <ExpenseFormModal
                     expense={editor.expense}
+                    defaultDate={editor.date}
                     currency={user.currency}
                     onSubmit={saveExpense}
                     onClose={() => setEditor(null)}

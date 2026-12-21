@@ -71,3 +71,30 @@ export function filterExpenses(expenses, searchTerm) {
         )
     );
 }
+
+// Short form for tight spaces: ₹1.2K, ₹3.4L, $2.5M.
+export function formatCompactCurrency(amount, currencyCode = "INR") {
+    const locale = CURRENCIES.find((c) => c.code === currencyCode)?.locale || "en-US";
+
+    return new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: currencyCode,
+        notation: "compact",
+        maximumFractionDigits: 1,
+    }).format(Number(amount) || 0);
+}
+
+// "December 2026"
+export function formatMonth(year, month) {
+    return new Date(year, month, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+}
+
+// "Monday, 21 December 2026"
+export function formatLongDate(value) {
+    return parseISODate(value).toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
+}

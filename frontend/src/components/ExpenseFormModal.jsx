@@ -3,9 +3,9 @@ import { X } from "lucide-react";
 import { CATEGORIES, currencySymbol } from "../lib/constants";
 import { todayISO } from "../lib/format";
 
-function initialValues(expense) {
+function initialValues(expense, defaultDate) {
     if (!expense) {
-        return { amount: "", category: "", description: "", expense_date: todayISO() };
+        return { amount: "", category: "", description: "", expense_date: defaultDate || todayISO() };
     }
 
     return {
@@ -18,9 +18,10 @@ function initialValues(expense) {
 }
 
 // One dialog for both adding and editing (pass `expense` to edit).
-export function ExpenseFormModal({ expense, currency, onSubmit, onClose }) {
+// `defaultDate` ("YYYY-MM-DD") pre-fills the date when adding, e.g. from the calendar.
+export function ExpenseFormModal({ expense, defaultDate, currency, onSubmit, onClose }) {
     const isEdit = Boolean(expense);
-    const [values, setValues] = useState(() => initialValues(expense));
+    const [values, setValues] = useState(() => initialValues(expense, defaultDate));
     const [error, setError] = useState(null);
     const [saving, setSaving] = useState(false);
 
