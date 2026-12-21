@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext } from "react";
 import { formatCurrency } from "../lib/format";
 
 export const AuthContext = createContext(null);
-export const ExpensesContext = createContext(null);
+export const TransactionsContext = createContext(null);
 export const ToastContext = createContext(null);
 
 function useRequired(context, name) {
@@ -18,7 +18,7 @@ function useRequired(context, name) {
 }
 
 export const useAuth = () => useRequired(AuthContext, "useAuth");
-export const useExpenses = () => useRequired(ExpensesContext, "useExpenses");
+export const useTransactions = () => useRequired(TransactionsContext, "useTransactions");
 export const useToast = () => useRequired(ToastContext, "useToast");
 
 // Formats amounts in the signed-in user's chosen currency.

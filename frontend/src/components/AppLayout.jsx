@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
-import { BarChart3, LayoutDashboard, LogOut, Plus, Receipt, Search, Settings } from "lucide-react";
-import { useAuth, useExpenses, useToast } from "../context/hooks";
-import { ExpenseFormModal } from "./ExpenseFormModal";
+import { BarChart3, CalendarDays, LayoutDashboard, LogOut, Plus, Receipt, Search, Settings } from "lucide-react";
+import { useAuth, useToast, useTransactions } from "../context/hooks";
+import { TransactionFormModal } from "./TransactionFormModal";
 
 const NAV_ITEMS = [
     { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-    { to: "/expenses", label: "Expenses", icon: Receipt },
+    { to: "/transactions", label: "Transactions", icon: Receipt },
+    { to: "/calendar", label: "Calendar", icon: CalendarDays },
     { to: "/analytics", label: "Analytics", icon: BarChart3 },
     { to: "/settings", label: "Settings", icon: Settings },
 ];
@@ -16,42 +17,41 @@ function navClass({ isActive }) {
 }
 
 // The frame around every signed-in page: sidebar, top bar, phone tab bar and
-// the add/edit expense dialog. Pages receive shared actions via <Outlet context>.
+// the add/edit dialog. Pages receive shared actions via <Outlet context>.
 export function AppLayout() {
     const { user, logout } = useAuth();
-    const { addExpense, updateExpense, deleteExpense } = useExpenses();
+    const { saveEntry, deleteEntry } = useTransactions();
     const toast = useToast();
     const location = useLocation();
 
     const [searchTerm, setSearchTerm] = useState("");
-    // null = closed, { expense: null } = adding, { expense } = editing.
+    // null = closed, { entry: null, kind, date? } = adding, { entry } = editing.
     const [editor, setEditor] = useState(null);
 
-    const showSearch = location.pathname === "/" || location.pathname === "/expenses";
+    const showSearch = location.pathname === "/" || location.pathname === "/transactions";
 
-    const openAdd = () => setEditor({ expense: null });
-    const openEdit = (expense) => setEditor({ expense });
+    // kind: "expense" | "income". date ("YYYY-MM-DD") is optional: the calendar
+    // passes the selected day.
+    const openAdd = (kind = "expense", date) => setEditor({ entry: null, kind, date });
+    const openEdit = (entry) => setEditor({ entry });
 
-    const saveExpense = async (values) => {
-        if (editor.expense) {
-            await updateExpense(editor.expense.id, values);
-            toast.success("Expense updated");
-        } else {
-            await addExpense(values);
-            toast.success("Expense added");
-        }
-
+    const saveFromEditor = async (kind, values) => {
+        const label = kind === "income" ? "Income" : "Expense";
+        await saveEntry(kind, values, editor.entry?.id);
+        toast.success(`${label} ${editor.entry ? "updated" : "added"}`);
         setEditor(null);
     };
 
-    const removeExpense = async (expense) => {
-        if (!window.confirm(`Delete "${expense.description}"? This can't be undone.`)) {
+    const removeEntry = async (entry) => {
+        const label = entry.kind === "income" ? "income" : "expense";
+
+        if (!window.confirm(`Delete this ${label} ("${entry.description || entry.category}")? This can't be undone.`)) {
             return;
         }
 
         try {
-            await deleteExpense(expense.id);
-            toast.success("Expense deleted");
+            await deleteEntry(entry.kind, entry.id);
+            toast.success(`${label === "income" ? "Income" : "Expense"} deleted`);
         } catch (error) {
             toast.error(error.message);
         }
@@ -103,8 +103,8 @@ export function AppLayout() {
                             <Search size={18} />
                             <input
                                 type="search"
-                                placeholder="Search expenses..."
-                                aria-label="Search expenses"
+                                placeholder="Search transactions..."
+                                aria-label="Search transactions"
                                 value={searchTerm}
                                 onChange={(event) => setSearchTerm(event.target.value)}
                             />
@@ -113,13 +113,19 @@ export function AppLayout() {
                         <div />
                     )}
 
-                    <button className="add-button" onClick={openAdd}>
-                        <Plus size={18} />
-                        <span>Add Expense</span>
-                    </button>
+                    <div className="add-buttons">
+                        <button className="add-button income" onClick={() => openAdd("income")}>
+                            <Plus size={18} />
+                            <span>Add Income</span>
+                        </button>
+                        <button className="add-button" onClick={() => openAdd("expense")} aria-label="Add expense">
+                            <Plus size={18} />
+                            <span>Add Expense</span>
+                        </button>
+                    </div>
                 </header>
 
-                <Outlet context={{ searchTerm, openAdd, openEdit, removeExpense }} />
+                <Outlet context={{ searchTerm, openAdd, openEdit, removeEntry }} />
             </main>
 
             <nav className="mobile-nav" aria-label="Main">
@@ -132,10 +138,12 @@ export function AppLayout() {
             </nav>
 
             {editor && (
-                <ExpenseFormModal
-                    expense={editor.expense}
+                <TransactionFormModal
+                    entry={editor.entry}
+                    defaultKind={editor.kind}
+                    defaultDate={editor.date}
                     currency={user.currency}
-                    onSubmit={saveExpense}
+                    onSubmit={saveFromEditor}
                     onClose={() => setEditor(null)}
                 />
             )}

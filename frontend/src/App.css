@@ -1152,6 +1152,401 @@ button:focus-visible {
     outline-offset: 2px;
 }
 
+/* CALENDAR */
+
+.btn-small {
+    padding: 7px 12px;
+    font-size: 13px;
+}
+
+.square-button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e1e4ea;
+    background: white;
+    color: #4f5665;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+}
+
+.square-button:hover {
+    background: #f4f1ff;
+    color: #6d4aff;
+}
+
+.calendar-layout {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+    align-items: start;
+}
+
+.calendar-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.calendar-toolbar h3 {
+    margin: 0;
+    font-family: "Manrope", sans-serif;
+    font-size: 18px;
+}
+
+.calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.calendar-weekday {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9aa1af;
+    padding-bottom: 4px;
+}
+
+.calendar-day {
+    height: 78px;
+    border: 1px solid #eef0f3;
+    border-radius: 10px;
+    background: white;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    text-align: left;
+    color: #172033;
+    transition: 0.15s ease;
+    min-width: 0;
+}
+
+.calendar-day:hover {
+    border-color: #c9b9ff;
+}
+
+.calendar-day.level-1 {
+    background: #f6f3ff;
+}
+
+.calendar-day.level-2 {
+    background: #ebe4ff;
+}
+
+.calendar-day.level-3 {
+    background: #dbd0ff;
+}
+
+.calendar-day.level-4 {
+    background: #c7b6ff;
+}
+
+.calendar-day.outside {
+    opacity: 0.4;
+}
+
+.calendar-day.selected {
+    border-color: #6d4aff;
+    box-shadow: 0 0 0 2px #6d4aff;
+}
+
+.day-number {
+    font-size: 12px;
+    font-weight: 700;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: -3px 0 0 -3px;
+}
+
+.calendar-day.today .day-number {
+    background: #6d4aff;
+    color: white;
+}
+
+.day-amount {
+    font-size: 11px;
+    font-weight: 700;
+    color: #3d2e8c;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calendar-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 14px;
+    font-size: 11px;
+    color: #9aa1af;
+}
+
+.calendar-legend span {
+    margin: 0 4px;
+}
+
+.calendar-legend i {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid #eef0f3;
+    background: white;
+}
+
+.calendar-legend i.level-1 {
+    background: #f6f3ff;
+}
+
+.calendar-legend i.level-2 {
+    background: #ebe4ff;
+}
+
+.calendar-legend i.level-3 {
+    background: #dbd0ff;
+}
+
+.calendar-legend i.level-4 {
+    background: #c7b6ff;
+}
+
+.day-panel {
+    margin-top: 0;
+}
+
+.day-panel .panel-header .btn {
+    flex-shrink: 0;
+}
+
+/* INCOME */
+
+.add-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.add-button.income {
+    background: white;
+    color: #15966b;
+    border: 1px solid #bfe9d6;
+    box-shadow: none;
+}
+
+.add-button.income:hover {
+    background: #f0fbf6;
+}
+
+.btn-primary.btn-income {
+    background: #15966b;
+}
+
+.btn-primary.btn-income:not(:disabled):hover {
+    background: #10805b;
+}
+
+.btn.income {
+    color: #15966b;
+}
+
+.transaction-row.income .transaction-icon {
+    background: #e6f8ef;
+    color: #15966b;
+}
+
+.transaction-amount {
+    white-space: nowrap;
+}
+
+.transaction-row.income .transaction-amount {
+    color: #15966b;
+}
+
+.segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 20px;
+    background: #f3f4f7;
+    border-radius: 11px;
+}
+
+.segmented button {
+    border: none;
+    background: transparent;
+    padding: 9px;
+    border-radius: 8px;
+    font-weight: 700;
+    color: #6e7584;
+}
+
+.segmented button.active {
+    background: white;
+    box-shadow: 0 1px 4px rgba(23, 32, 51, 0.1);
+}
+
+.segmented button.active.expense {
+    color: #6d4aff;
+}
+
+.segmented button.active.income {
+    color: #15966b;
+}
+
+.tab-bar {
+    display: flex;
+    gap: 6px;
+    padding: 12px 23px;
+    border-bottom: 1px solid #eef0f3;
+}
+
+.tab-bar button {
+    border: 1px solid #e1e4ea;
+    background: white;
+    color: #4f5665;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tab-bar button.active {
+    background: #6d4aff;
+    border-color: #6d4aff;
+    color: white;
+}
+
+.section-gap {
+    margin-top: 16px;
+}
+
+/* INCOME VS SPENDING CHART */
+
+.comparison-chart {
+    display: flex;
+    gap: 14px;
+    height: 210px;
+    margin-top: 22px;
+}
+
+.comparison-month {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.comparison-bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    border-bottom: 1px solid #eceef2;
+    padding-top: 16px;
+}
+
+.comparison-bar {
+    width: min(30px, 42%);
+    border-radius: 5px 5px 0 0;
+    position: relative;
+}
+
+.comparison-bar.income {
+    background: #34c38f;
+}
+
+.comparison-bar.spent {
+    background: #7355ef;
+}
+
+.comparison-bar span {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-bottom: 3px;
+    font-size: 9px;
+    font-weight: 600;
+    color: #6e7584;
+    white-space: nowrap;
+}
+
+.chart-legend {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 11px;
+    color: #6e7584;
+}
+
+.chart-legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: -1px;
+}
+
+.chart-legend i.income {
+    background: #34c38f;
+}
+
+.chart-legend i.spent {
+    background: #7355ef;
+}
+
+/* CALENDAR INCOME */
+
+.day-amounts {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.day-income {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f8a5f;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.legend-income {
+    color: #0f8a5f;
+    font-weight: 600;
+    margin-right: auto !important;
+}
+
+.day-actions {
+    display: flex;
+    gap: 8px;
+    padding: 12px 23px;
+    border-bottom: 1px solid #eef0f3;
+}
+
 /* RESPONSIVE */
 
 @media (max-width: 1000px) {
@@ -1166,7 +1561,8 @@ button:focus-visible {
     }
 
     .analytics-grid,
-    .settings-grid {
+    .settings-grid,
+    .calendar-layout {
         grid-template-columns: 1fr;
     }
 
@@ -1217,6 +1613,59 @@ button:focus-visible {
 
     .stats-grid.four {
         grid-template-columns: 1fr;
+    }
+
+    .calendar-grid {
+        gap: 3px;
+    }
+
+    .calendar-day {
+        height: 56px;
+        padding: 5px 4px;
+        border-radius: 8px;
+    }
+
+    .day-number {
+        font-size: 11px;
+        width: 20px;
+        height: 20px;
+        margin: -2px 0 0 -1px;
+    }
+
+    .day-amount {
+        font-size: 9px;
+        letter-spacing: -0.2px;
+    }
+
+    .calendar-toolbar h3 {
+        font-size: 16px;
+    }
+
+    .mobile-nav .nav-item {
+        padding: 8px 4px;
+        font-size: 10px;
+    }
+
+    /* On phones the single "+" opens the dialog, which has an Expense/Income switch. */
+    .add-button.income {
+        display: none;
+    }
+
+    .day-income {
+        font-size: 9px;
+        letter-spacing: -0.2px;
+    }
+
+    .comparison-chart {
+        gap: 6px;
+    }
+
+    .comparison-bar span {
+        display: none;
+    }
+
+    .tab-bar {
+        padding: 12px 14px;
     }
 
     .toast-stack {

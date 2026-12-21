@@ -1,18 +1,62 @@
-import { Car, Film, MoreHorizontal, ShoppingBag, Utensils, Zap } from "lucide-react";
+import {
+    Briefcase,
+    Car,
+    Film,
+    Gift,
+    Laptop,
+    MoreHorizontal,
+    RotateCcw,
+    ShoppingBag,
+    TrendingUp,
+    Utensils,
+    Wallet,
+    Zap,
+} from "lucide-react";
 
-// Must match CATEGORIES / CURRENCIES in backend/src/validation.js.
+// Must match CATEGORIES / INCOME_SOURCES / CURRENCIES in backend/src/validation.js.
 export const CATEGORIES = ["Food", "Travel", "Shopping", "Entertainment", "Bills", "Other"];
+export const INCOME_SOURCES = ["Salary", "Freelance", "Business", "Investments", "Gift", "Refund", "Other"];
 
-const CATEGORY_ICONS = {
-    Food: Utensils,
-    Travel: Car,
-    Shopping: ShoppingBag,
-    Entertainment: Film,
-    Bills: Zap,
+// Everything that differs between an expense and an income.
+export const KINDS = {
+    expense: {
+        label: "Expense",
+        path: "/expenses",
+        dateField: "expense_date",
+        categories: CATEGORIES,
+        categoryLabel: "Category",
+        descriptionRequired: true,
+    },
+    income: {
+        label: "Income",
+        path: "/incomes",
+        dateField: "income_date",
+        categories: INCOME_SOURCES,
+        categoryLabel: "Source",
+        descriptionRequired: false,
+    },
 };
 
-export function getCategoryIcon(category) {
-    return CATEGORY_ICONS[category] || MoreHorizontal;
+const ICONS = {
+    expense: {
+        Food: Utensils,
+        Travel: Car,
+        Shopping: ShoppingBag,
+        Entertainment: Film,
+        Bills: Zap,
+    },
+    income: {
+        Salary: Wallet,
+        Freelance: Laptop,
+        Business: Briefcase,
+        Investments: TrendingUp,
+        Gift: Gift,
+        Refund: RotateCcw,
+    },
+};
+
+export function getCategoryIcon(category, kind = "expense") {
+    return ICONS[kind][category] || MoreHorizontal;
 }
 
 export const CURRENCIES = [

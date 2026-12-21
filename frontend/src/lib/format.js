@@ -48,26 +48,60 @@ export function greeting(date = new Date()) {
     return "Good evening";
 }
 
-export function sortExpenses(expenses) {
-    return [...expenses].sort(
-        (a, b) => b.expense_date.localeCompare(a.expense_date) || b.id - a.id
+// Newest first. Entries carry a normalised `date` (see TransactionsProvider).
+// Same-day ties: newest created first.
+export function sortByDate(entries) {
+    return [...entries].sort(
+        (a, b) => b.date.localeCompare(a.date) || (b.created_at || "").localeCompare(a.created_at || "")
     );
 }
 
-export function sumAmounts(expenses) {
-    return expenses.reduce((total, expense) => total + Number(expense.amount || 0), 0);
+export function sumAmounts(entries) {
+    return entries.reduce((total, entry) => total + Number(entry.amount || 0), 0);
 }
 
-export function filterExpenses(expenses, searchTerm) {
+export function filterTransactions(entries, searchTerm) {
     const search = searchTerm.trim().toLowerCase();
 
     if (!search) {
-        return expenses;
+        return entries;
     }
 
-    return expenses.filter((expense) =>
-        [expense.description, expense.category, String(expense.amount)].some((field) =>
+    return entries.filter((entry) =>
+        [entry.description, entry.category, String(entry.amount)].some((field) =>
             (field || "").toLowerCase().includes(search)
         )
     );
+}
+
+// "2026-12" for any "YYYY-MM-DD"; handy for grouping by month.
+export function monthKey(isoDate) {
+    return isoDate.slice(0, 7);
+}
+
+// Short form for tight spaces: ₹1.2K, ₹3.4L, $2.5M.
+export function formatCompactCurrency(amount, currencyCode = "INR") {
+    const locale = CURRENCIES.find((c) => c.code === currencyCode)?.locale || "en-US";
+
+    return new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: currencyCode,
+        notation: "compact",
+        maximumFractionDigits: 1,
+    }).format(Number(amount) || 0);
+}
+
+// "December 2026"
+export function formatMonth(year, month) {
+    return new Date(year, month, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+}
+
+// "Monday, 21 December 2026"
+export function formatLongDate(value) {
+    return parseISODate(value).toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    });
 }

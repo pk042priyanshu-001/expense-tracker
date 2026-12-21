@@ -1,27 +1,29 @@
 import { useMemo } from "react";
 import { Link, useOutletContext } from "react-router";
-import { Receipt, TrendingDown, Wallet } from "lucide-react";
-import { useAuth, useExpenses, useMoney } from "../context/hooks";
+import { Scale, TrendingDown, TrendingUp } from "lucide-react";
+import { useAuth, useMoney, useTransactions } from "../context/hooks";
 import { CategoryBreakdown, LastSevenDays, StatCard } from "../components/Widgets";
-import { ExpenseList } from "../components/ExpenseList";
-import { ExpensesStatus } from "../components/ExpensesStatus";
-import { filterExpenses, greeting, sumAmounts, todayISO } from "../lib/format";
+import { TransactionList } from "../components/TransactionList";
+import { LoadStatus } from "../components/LoadStatus";
+import { filterTransactions, greeting, monthKey, sumAmounts, todayISO } from "../lib/format";
 
 const RECENT_LIMIT = 8;
 
 export function Dashboard() {
     const { user } = useAuth();
-    const { expenses } = useExpenses();
-    const { searchTerm, openEdit, removeExpense } = useOutletContext();
+    const { expenses, incomes, transactions } = useTransactions();
+    const { searchTerm, openEdit, removeEntry } = useOutletContext();
     const money = useMoney();
 
-    const totalSpent = useMemo(() => sumAmounts(expenses), [expenses]);
-    const todaySpent = useMemo(() => {
-        const today = todayISO();
-        return sumAmounts(expenses.filter((e) => e.expense_date.slice(0, 10) === today));
-    }, [expenses]);
+    const month = useMemo(() => {
+        const current = monthKey(todayISO());
+        const income = sumAmounts(incomes.filter((e) => monthKey(e.date) === current));
+        const spent = sumAmounts(expenses.filter((e) => monthKey(e.date) === current));
+        return { income, spent, balance: income - spent };
+    }, [expenses, incomes]);
 
-    const filtered = useMemo(() => filterExpenses(expenses, searchTerm), [expenses, searchTerm]);
+    const monthName = new Date().toLocaleDateString("en-IN", { month: "long" });
+    const filtered = useMemo(() => filterTransactions(transactions, searchTerm), [transactions, searchTerm]);
     const firstName = user.name.split(" ")[0];
 
     return (
@@ -34,11 +36,17 @@ export function Dashboard() {
                 <p>Here's where your money is going.</p>
             </section>
 
-            <ExpensesStatus>
+            <LoadStatus>
                 <section className="stats-grid">
-                    <StatCard primary icon={Wallet} label="Total spending" value={money(totalSpent)} tag="All time" />
-                    <StatCard icon={TrendingDown} tone="green" label="Spent today" value={money(todaySpent)} tag="Today" />
-                    <StatCard icon={Receipt} tone="purple" label="Transactions" value={expenses.length} tag="Records" />
+                    <StatCard icon={TrendingUp} tone="green" label="Income" value={money(month.income)} tag={monthName} />
+                    <StatCard icon={TrendingDown} tone="purple" label="Spent" value={money(month.spent)} tag={monthName} />
+                    <StatCard
+                        primary
+                        icon={Scale}
+                        label={month.balance >= 0 ? "Left over" : "Overspent by"}
+                        value={money(Math.abs(month.balance))}
+                        tag={monthName}
+                    />
                 </section>
 
                 <section className="analytics-grid">
@@ -56,7 +64,7 @@ export function Dashboard() {
                         <div className="panel-header">
                             <div>
                                 <h3>Spending overview</h3>
-                                <p>Your daily activity this week</p>
+                                <p>Your daily spending this week</p>
                             </div>
                             <span className="period-pill">7 days</span>
                         </div>
@@ -68,10 +76,10 @@ export function Dashboard() {
                     <div className="panel-header">
                         <div>
                             <h3>Recent transactions</h3>
-                            <p>Your latest recorded expenses</p>
+                            <p>Money in and out, newest first</p>
                         </div>
                         {filtered.length > RECENT_LIMIT ? (
-                            <Link className="text-link" to="/expenses">
+                            <Link className="text-link" to="/transactions">
                                 View all {filtered.length}
                             </Link>
                         ) : (
@@ -79,15 +87,15 @@ export function Dashboard() {
                         )}
                     </div>
 
-                    <ExpenseList
-                        expenses={filtered.slice(0, RECENT_LIMIT)}
+                    <TransactionList
+                        entries={filtered.slice(0, RECENT_LIMIT)}
                         onEdit={openEdit}
-                        onDelete={removeExpense}
-                        emptyTitle={searchTerm ? "No matching expenses" : "No expenses yet"}
-                        emptyText={searchTerm ? "Try a different search." : "Add your first expense to get started."}
+                        onDelete={removeEntry}
+                        emptyTitle={searchTerm ? "Nothing matches your search" : "No transactions yet"}
+                        emptyText={searchTerm ? "Try a different search." : "Add your first expense or income to get started."}
                     />
                 </section>
-            </ExpensesStatus>
+            </LoadStatus>
         </>
     );
 }

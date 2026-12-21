@@ -10,8 +10,12 @@ A full-stack expense tracker with user accounts.
 
 - Sign up, sign in, sign out, with sessions in a secure httpOnly cookie
 - Forgot password: a reset link is emailed via Resend, works once and expires in 30 minutes
-- Every user sees only their own expenses
-- Add, edit, delete and search expenses; dashboard, analytics, 7-day chart
+- Every user sees only their own data
+- Expenses **and income** (salary, freelance, gifts...): add, edit, delete, search
+- Dashboard: this month's income, spending and what's left over
+- Transactions page with All / Expenses / Income tabs
+- Calendar: month view with each day's spending (shaded) and income (green)
+- Analytics: income vs spending for the last 6 months, savings rate, categories
 - Settings: name, currency (saved to your account), change password, delete account
 - Works on phones (bottom navigation)
 
@@ -21,7 +25,7 @@ A full-stack expense tracker with user accounts.
 | --- | --- |
 | Passwords | Hashed with bcrypt (cost 12), never stored or returned |
 | Sessions | Signed JWT in an `httpOnly` cookie; changing or resetting the password signs out all other devices |
-| Data isolation | Every expense query is scoped to `user_id` of the signed-in user |
+| Data isolation | Every expense and income query is scoped to `user_id` of the signed-in user |
 | CSRF | Data-changing requests must carry an `X-Requested-With` header, plus a CORS allowlist |
 | Brute force | Rate limits on login, signup and password reset |
 | Input | Every request body is validated with Zod |
@@ -59,7 +63,7 @@ The tests use a temporary in-memory Postgres (PGlite), so they never touch your 
 
 ## Deploying
 
-### 1. Database migration (once)
+### 1. Database migration (after every update that adds one)
 
 From `backend/`, with `.env` pointing at Neon:
 
@@ -67,7 +71,10 @@ From `backend/`, with `.env` pointing at Neon:
 npm run migrate
 ```
 
-This adds the `users` and `password_reset_tokens` tables and a `user_id` column to `expenses`. Nothing is deleted.
+It applies only the files in `backend/migrations/` that haven't run yet, so it's always safe to run again. Nothing is ever deleted.
+
+- `001_users_and_auth.sql`: accounts, password reset, `user_id` on expenses
+- `002_incomes.sql`: the `incomes` table
 
 ### 2. Backend on Render: environment variables
 
