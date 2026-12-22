@@ -140,7 +140,7 @@ This gives every ownerless expense to that account and then makes `user_id` requ
 
 Photos and voice notes share the same daily limit (`SCANS_PER_DAY`).
 
-The free tier is sometimes briefly overloaded. The backend tries each model in `GEMINI_MODELS` in turn (default `gemini-4-hydrogen,gemini-flash-latest`), then the first one again, all within 22 seconds so it finishes before Netlify's proxy gives up. If they're all busy, the user is told to try again in a minute.
+The free tier is sometimes briefly overloaded. The backend tries each model in `GEMINI_MODELS` in turn (default `gemini-3.5-flash-lite,gemini-3.1-flash-lite`: Google's low-cost Flash-Lite models, which read bills and voice notes accurately in testing at roughly a tenth of the cost of `gemini-4-hydrogen`), then the first one again, all within 22 seconds so it finishes before Netlify's proxy gives up. If they're all busy, the user is told to try again in a minute.
 
 Without `GEMINI_API_KEY`, the Photo and Speak buttons are simply hidden (Speak is also hidden in browsers that can't record). On Gemini's free tier, Google may use what you send to improve its products; see Google's Gemini API terms.
 

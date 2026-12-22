@@ -75,12 +75,14 @@ const config = {
         from: process.env.EMAIL_FROM || "Expensely <onboarding@resend.dev>",
     },
 
-    // Bill scanning (Google Gemini API). Disabled when GEMINI_API_KEY is unset.
+    // AI entry: bill photos and voice notes (Google Gemini API). Disabled when GEMINI_API_KEY is unset.
     gemini: {
         apiKey: process.env.GEMINI_API_KEY,
         // Tried in order: when one is busy (common on the free tier) the next is used.
-        // "gemini-flash-latest" always points at Google's current Flash model.
-        models: (process.env.GEMINI_MODELS || "gemini-4-hydrogen,gemini-flash-latest")
+        // Flash-Lite models are about 10x cheaper per scan than gemini-4-hydrogen and
+        // read our sample bills and voice notes just as well. gemini-3.1-flash-lite is
+        // retired on 2027-05-07; after that it is skipped automatically (404 = try next).
+        models: (process.env.GEMINI_MODELS || "gemini-3.5-flash-lite,gemini-3.1-flash-lite")
             .split(",")
             .map((model) => model.trim())
             .filter(Boolean),
