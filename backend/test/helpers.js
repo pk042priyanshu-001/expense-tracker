@@ -5,6 +5,7 @@ const request = require("supertest");
 process.env.NODE_ENV = "test";
 process.env.DB_SSL = "false";
 process.env.APP_URL = "http://app.test";
+process.env.GEMINI_API_KEY = "test-key";
 
 async function startTestApp() {
     const { PGlite } = await import("@electric-sql/pglite");

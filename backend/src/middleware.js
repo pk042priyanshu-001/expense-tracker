@@ -56,6 +56,17 @@ function limiter({ minutes, limit, message }) {
 }
 
 const rateLimits = {
+    // Per signed-in user (not per IP), to keep the free Gemini quota fair.
+    // Must run after requireAuth.
+    scan: rateLimit({
+        windowMs: 24 * 60 * 60 * 1000,
+        limit: config.gemini.scansPerDay,
+        standardHeaders: "draft-8",
+        legacyHeaders: false,
+        skip: () => config.isTest,
+        keyGenerator: (req) => `user-${req.user.id}`,
+        message: { error: `You've used today's ${config.gemini.scansPerDay} bill scans. Try again tomorrow.` },
+    }),
     api: limiter({ minutes: 15, limit: 600, message: "Too many requests. Please slow down." }),
     login: limiter({
         minutes: 15,

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../api";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { BarChart3, CalendarDays, LayoutDashboard, LogOut, Plus, Receipt, Search, Settings } from "lucide-react";
 import { useAuth, useToast, useTransactions } from "../context/hooks";
@@ -25,6 +26,18 @@ export function AppLayout() {
     const location = useLocation();
 
     const [searchTerm, setSearchTerm] = useState("");
+    // Whether the server can scan bill photos (it has a Gemini API key).
+    const [scanEnabled, setScanEnabled] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+        api.get("/scan/status")
+            .then((data) => active && setScanEnabled(Boolean(data.enabled)))
+            .catch(() => {}); // scanning is optional: hide it if unsure
+        return () => {
+            active = false;
+        };
+    }, []);
     // null = closed, { entry: null, kind, date? } = adding, { entry } = editing.
     const [editor, setEditor] = useState(null);
 
@@ -143,6 +156,7 @@ export function AppLayout() {
                     defaultKind={editor.kind}
                     defaultDate={editor.date}
                     currency={user.currency}
+                    scanEnabled={scanEnabled}
                     onSubmit={saveFromEditor}
                     onClose={() => setEditor(null)}
                 />

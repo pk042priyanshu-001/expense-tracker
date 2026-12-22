@@ -93,6 +93,19 @@ const schemas = {
     }),
 
     id: z.coerce.number().int().positive().max(2147483647),
+
+    // A photo for bill scanning, sent as base64 (the app shrinks it first).
+    scan: z.object({
+        kind: z.enum(["expense", "income"]).default("expense"),
+        mimeType: z.enum(["image/jpeg", "image/png", "image/webp"], "Please use a JPEG, PNG or WebP photo"),
+        image: z
+            .string()
+            .min(100, "That photo looks empty")
+            .max(7_000_000, "That photo is too large (max about 5 MB)")
+            .regex(/^[A-Za-z0-9+/]+={0,2}$/, "That photo couldn't be read"),
+        // The user's local date, used when the bill shows no date.
+        today: expenseDate,
+    }),
 };
 
 // Returns the cleaned data, or throws a 400 whose message is the first problem found.

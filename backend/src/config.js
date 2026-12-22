@@ -75,6 +75,22 @@ const config = {
         from: process.env.EMAIL_FROM || "Expensely <onboarding@resend.dev>",
     },
 
+    // Bill scanning (Google Gemini API). Disabled when GEMINI_API_KEY is unset.
+    gemini: {
+        apiKey: process.env.GEMINI_API_KEY,
+        // Tried in order: when one is busy (common on the free tier) the next is used.
+        // "gemini-flash-latest" always points at Google's current Flash model.
+        models: (process.env.GEMINI_MODELS || "gemini-4-hydrogen,gemini-flash-latest")
+            .split(",")
+            .map((model) => model.trim())
+            .filter(Boolean),
+        // Must finish before Netlify's proxy gives up (it waits roughly 26s).
+        totalTimeoutMs: 22_000,
+        retryDelayMs: isTest ? 0 : 800,
+        baseUrl: (process.env.GEMINI_API_URL || "https://generativelanguage.googleapis.com/v1beta").replace(/\/$/, ""),
+        scansPerDay: Number(process.env.SCANS_PER_DAY) || 30,
+    },
+
     passwordResetMinutes: 30,
     bcryptRounds: isTest ? 4 : 12,
 };
