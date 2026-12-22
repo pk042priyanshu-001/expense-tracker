@@ -1620,9 +1620,67 @@ button:focus-visible {
     color: #c93a3a;
 }
 
+.scan-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.scan-actions .btn {
+    flex: 1;
+    justify-content: center;
+}
+
 .scan-pick {
-    flex-shrink: 0;
     cursor: pointer;
+}
+
+.scan-text .scan-live {
+    color: #c93a3a;
+}
+
+.scan-text .scan-heard {
+    display: block;
+    color: #3d4556;
+    font-style: italic;
+    margin-bottom: 2px;
+    overflow-wrap: anywhere;
+}
+
+.rec-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e04848;
+    animation: rec-blink 1s ease-in-out infinite;
+}
+
+.scan-thumb.placeholder.listening {
+    color: #e04848;
+    background: #fdeaea;
+    animation: rec-pulse 1.4s ease-out infinite;
+}
+
+@keyframes rec-blink {
+    50% {
+        opacity: 0.25;
+    }
+}
+
+@keyframes rec-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(224, 72, 72, 0.35);
+    }
+    100% {
+        box-shadow: 0 0 0 10px rgba(224, 72, 72, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rec-dot,
+    .scan-thumb.placeholder.listening {
+        animation: none;
+    }
 }
 
 .scan-pick:focus-within {

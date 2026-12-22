@@ -26,7 +26,7 @@ async function decode(file) {
     }
 }
 
-function blobToBase64(blob) {
+export function blobToBase64(blob) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result).split(",")[1]);

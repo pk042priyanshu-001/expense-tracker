@@ -16,8 +16,10 @@ A full-stack expense tracker with user accounts.
 - Transactions page with All / Expenses / Income tabs
 - Calendar: month view with each day's spending (shaded) and income (green)
 - Analytics: income vs spending for the last 6 months, savings rate, categories
-- **Scan a bill**: photograph a bill (or payslip) and the add form fills itself in,
-  using Google's Gemini API. You always review before saving; photos aren't stored.
+- **Fill in with AI**: photograph a bill (or payslip), or just say it
+  ("450 on dinner yesterday", English, Hindi or Hinglish), and the add form fills
+  itself in, using Google's Gemini API. You always review before saving; photos and
+  recordings aren't stored.
 - Settings: name, currency (saved to your account), change password, delete account
 - Works on phones (bottom navigation)
 
@@ -89,8 +91,8 @@ It applies only the files in `backend/migrations/` that haven't run yet, so it's
 | `RESEND_API_KEY` | from resend.com |
 | `EMAIL_FROM` | `Expensely <onboarding@resend.dev>` (until you verify a domain in Resend) |
 | `TRUST_PROXY` | `2` (visitor → Netlify → Render) |
-| `GEMINI_API_KEY` | optional: from aistudio.google.com ("Get API key"); turns on bill scanning |
-| `SCANS_PER_DAY` | optional: scans allowed per user per day (default 30) |
+| `GEMINI_API_KEY` | optional: from aistudio.google.com ("Get API key"); turns on AI entry (photo and voice) |
+| `SCANS_PER_DAY` | optional: AI entries (photos + voice notes together) allowed per user per day (default 30) |
 | `DB_*` or `DATABASE_URL` | your Neon details (already set) |
 
 Start command: `npm start`. Health check path: `/api/health`.
@@ -121,16 +123,26 @@ npm run claim-expenses -- you@example.com
 
 This gives every ownerless expense to that account and then makes `user_id` required.
 
-## Bill scanning (Gemini)
+## AI entry: bill photos and voice notes (Gemini)
+
+**Photos**
 
 1. The browser shrinks the photo to about 1600px (usually under 500 KB) and sends it to `POST /api/scan`.
 2. The backend asks Gemini for `amount`, `date`, `description` and `category` in a fixed JSON shape, limited to the app's own categories.
 3. The answer is checked again: impossible amounts or dates are dropped and unknown categories are left blank.
 4. The form is filled in and **the user checks it and presses Save**. Nothing is saved automatically.
 
+**Voice notes**
+
+1. The browser records up to 30 seconds from the microphone and converts it to 16 kHz mono WAV (about 32 KB per second). Silence and accidental taps are caught in the browser without using the AI.
+2. It's sent to `POST /api/scan/voice`. Gemini returns a word-for-word `transcript` plus the same fields as for photos, working out words like "yesterday", "kal" or "last Friday" from the user's local date.
+3. The form is filled in, with "Heard: ..." shown so the user can spot a mishearing. If no amount was said, the error repeats what was heard.
+
+Photos and voice notes share the same daily limit (`SCANS_PER_DAY`).
+
 The free tier is sometimes briefly overloaded. The backend tries each model in `GEMINI_MODELS` in turn (default `gemini-4-hydrogen,gemini-flash-latest`), then the first one again, all within 22 seconds so it finishes before Netlify's proxy gives up. If they're all busy, the user is told to try again in a minute.
 
-Without `GEMINI_API_KEY`, the Scan button is simply hidden. On Gemini's free tier, Google may use what you send to improve its products; see Google's Gemini API terms.
+Without `GEMINI_API_KEY`, the Photo and Speak buttons are simply hidden (Speak is also hidden in browsers that can't record). On Gemini's free tier, Google may use what you send to improve its products; see Google's Gemini API terms.
 
 ## Project structure
 

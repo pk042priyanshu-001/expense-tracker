@@ -1,9 +1,17 @@
-import { useEffect, useState } from "react";
-import { Camera, LoaderCircle, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Camera, LoaderCircle, Mic, Sparkles, Square, X } from "lucide-react";
 import { api } from "../api";
 import { KINDS, currencySymbol } from "../lib/constants";
 import { todayISO } from "../lib/format";
 import { prepareBillPhoto } from "../lib/image";
+import { MAX_RECORDING_SECONDS, canRecordAudio, startRecording } from "../lib/audio";
+
+const VOICE_EXAMPLES = {
+    expense: "450 on dinner yesterday",
+    income: "Got 50,000 salary today",
+};
+
+const formatSeconds = (seconds) => `0:${String(seconds).padStart(2, "0")}`;
 
 function initialValues(entry, kind, defaultDate) {
     if (!entry) {
@@ -23,7 +31,7 @@ function initialValues(entry, kind, defaultDate) {
 //   entry:       the entry to edit (has `kind`), or null to add a new one
 //   defaultKind: "expense" | "income" when adding (can be switched in the dialog)
 //   defaultDate: "YYYY-MM-DD" to pre-fill when adding, e.g. from the calendar
-//   scanEnabled: show "Scan a bill" (only when the server has a Gemini key)
+//   scanEnabled: show AI entry, by photo or voice (only when the server has a Gemini key)
 export function TransactionFormModal({
     entry,
     defaultKind = "expense",
@@ -38,12 +46,18 @@ export function TransactionFormModal({
     const [values, setValues] = useState(() => initialValues(entry, entry?.kind || defaultKind, defaultDate));
     const [error, setError] = useState(null);
     const [saving, setSaving] = useState(false);
-    // Bill scanning: idle | reading | done | error
+    // AI entry: status is idle | recording | reading | done | error,
+    // source is "photo" | "voice".
     const [scan, setScan] = useState({ status: "idle" });
     const [preview, setPreview] = useState(null);
+    const [elapsed, setElapsed] = useState(0);
+    const recorderRef = useRef(null);
+    const [voiceSupported] = useState(canRecordAudio);
 
     const config = KINDS[kind];
     const reading = scan.status === "reading";
+    const recording = scan.status === "recording";
+    const busy = reading || recording;
 
     // Free the photo preview's memory when it changes or the dialog closes.
     useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
@@ -64,6 +78,23 @@ export function TransactionFormModal({
         setError(null);
     };
 
+    // Fill in what the AI found; keep anything it couldn't work out.
+    const applyResult = useCallback((result, source) => {
+        setValues((current) => ({
+            amount: result.amount ?? current.amount,
+            category: result.category ?? current.category,
+            description: result.description ?? current.description,
+            date: result.date || current.date,
+        }));
+        setScan({
+            status: "done",
+            source,
+            transcript: result.transcript,
+            dateFound: result.dateFound,
+            categoryFound: Boolean(result.category),
+        });
+    }, []);
+
     const handlePhoto = async (event) => {
         const file = event.target.files?.[0];
         event.target.value = ""; // allow choosing the same photo again
@@ -71,7 +102,7 @@ export function TransactionFormModal({
 
         setError(null);
         setPreview(URL.createObjectURL(file));
-        setScan({ status: "reading" });
+        setScan({ status: "reading", source: "photo" });
 
         try {
             const photo = await prepareBillPhoto(file);
@@ -82,18 +113,63 @@ export function TransactionFormModal({
                 today: todayISO(),
             });
 
-            // Fill in what was found; keep anything the AI couldn't read.
-            setValues((current) => ({
-                amount: result.amount ?? current.amount,
-                category: result.category ?? current.category,
-                description: result.description ?? current.description,
-                date: result.date || current.date,
-            }));
-            setScan({ status: "done", dateFound: result.dateFound, categoryFound: Boolean(result.category) });
+            applyResult(result, "photo");
         } catch (err) {
-            setScan({ status: "error", message: err.message });
+            setScan({ status: "error", source: "photo", message: err.message });
         }
     };
+
+    const startVoice = async () => {
+        setError(null);
+
+        try {
+            recorderRef.current = await startRecording();
+        } catch (err) {
+            setScan({ status: "error", source: "voice", message: err.message });
+            return;
+        }
+
+        setPreview(null);
+        setElapsed(0);
+        setScan({ status: "recording", source: "voice", startedAt: Date.now() });
+    };
+
+    const finishVoice = useCallback(async () => {
+        const recorder = recorderRef.current;
+        if (!recorder) return;
+        recorderRef.current = null;
+
+        setScan({ status: "reading", source: "voice" });
+
+        try {
+            const clip = await recorder.stop();
+            const result = await api.post("/scan/voice", {
+                kind,
+                audio: clip.base64,
+                mimeType: clip.mimeType,
+                today: todayISO(),
+            });
+            applyResult(result, "voice");
+        } catch (err) {
+            setScan({ status: "error", source: "voice", message: err.message });
+        }
+    }, [kind, applyResult]);
+
+    // Recording timer; stops by itself at the time limit.
+    useEffect(() => {
+        if (scan.status !== "recording") return;
+
+        const timer = setInterval(() => {
+            const seconds = (Date.now() - scan.startedAt) / 1000;
+            setElapsed(Math.min(MAX_RECORDING_SECONDS, Math.floor(seconds)));
+            if (seconds >= MAX_RECORDING_SECONDS) finishVoice();
+        }, 250);
+
+        return () => clearInterval(timer);
+    }, [scan, finishVoice]);
+
+    // Closing the dialog mid-recording turns the microphone off.
+    useEffect(() => () => recorderRef.current?.cancel(), []);
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -134,7 +210,7 @@ export function TransactionFormModal({
                                 aria-selected={kind === key}
                                 className={`${kind === key ? "active" : ""} ${key}`}
                                 onClick={() => switchKind(key)}
-                                disabled={reading}
+                                disabled={busy}
                             >
                                 {label}
                             </button>
@@ -148,59 +224,93 @@ export function TransactionFormModal({
                             {preview ? (
                                 <img src={preview} alt="Your photo" className="scan-thumb" />
                             ) : (
-                                <div className="scan-thumb placeholder" aria-hidden="true">
-                                    <Camera size={20} />
+                                <div className={`scan-thumb placeholder ${recording ? "listening" : ""}`} aria-hidden="true">
+                                    {scan.source === "voice" ? <Mic size={20} /> : scan.source === "photo" ? <Camera size={20} /> : <Sparkles size={20} />}
                                 </div>
                             )}
 
                             <div className="scan-text" aria-live="polite">
                                 {scan.status === "idle" && (
                                     <>
-                                        <strong>Scan a {kind === "income" ? "payslip or receipt" : "bill"}</strong>
-                                        <span>Take or choose a photo and the form fills itself in.</span>
+                                        <strong>Fill in with AI</strong>
+                                        <span>
+                                            Snap a {kind === "income" ? "payslip or receipt" : "bill"}
+                                            {voiceSupported && <>, or just say it: &ldquo;{VOICE_EXAMPLES[kind]}&rdquo;</>}.
+                                        </span>
                                     </>
                                 )}
-                                {scan.status === "reading" && (
+                                {recording && (
+                                    <>
+                                        <strong className="scan-live">
+                                            <span className="rec-dot" /> Listening... {formatSeconds(elapsed)}
+                                        </strong>
+                                        <span>Say the amount, what it was for and when. Tap Stop when you're done.</span>
+                                    </>
+                                )}
+                                {reading && (
                                     <>
                                         <strong>
-                                            <LoaderCircle size={14} className="spin" /> Reading your photo...
+                                            <LoaderCircle size={14} className="spin" />
+                                            {scan.source === "voice" ? " Working out what you said..." : " Reading your photo..."}
                                         </strong>
                                         <span>This usually takes a few seconds.</span>
                                     </>
                                 )}
                                 {scan.status === "done" && (
                                     <>
-                                        <strong className="scan-ok">Filled in from your photo</strong>
+                                        <strong className="scan-ok">
+                                            Filled in from {scan.source === "voice" ? "what you said" : "your photo"}
+                                        </strong>
+                                        {scan.transcript && <span className="scan-heard">Heard: &ldquo;{scan.transcript}&rdquo;</span>}
                                         <span>
                                             Please check it before saving.
-                                            {!scan.dateFound && " No date found, so today is used."}
+                                            {!scan.dateFound && (scan.source === "voice" ? " No day mentioned, so today is used." : " No date found, so today is used.")}
                                             {!scan.categoryFound && ` Pick a ${config.categoryLabel.toLowerCase()}.`}
                                         </span>
                                     </>
                                 )}
                                 {scan.status === "error" && (
                                     <>
-                                        <strong className="scan-bad">Couldn't scan that photo</strong>
+                                        <strong className="scan-bad">
+                                            {scan.source === "voice" ? "Couldn't use that recording" : "Couldn't scan that photo"}
+                                        </strong>
                                         <span>{scan.message}</span>
                                     </>
                                 )}
                             </div>
+                        </div>
 
-                            <label className={`btn btn-secondary btn-small scan-pick ${reading ? "disabled" : ""}`}>
+                        <div className="scan-actions">
+                            <label className={`btn btn-secondary btn-small scan-pick ${busy ? "disabled" : ""}`}>
                                 <Camera size={15} />
-                                {preview ? "Another" : "Photo"}
+                                Photo
                                 <input
                                     type="file"
                                     accept="image/*"
                                     className="visually-hidden"
                                     onChange={handlePhoto}
-                                    disabled={reading}
+                                    disabled={busy}
                                     aria-label="Choose a photo of a bill to scan"
                                 />
                             </label>
+
+                            {voiceSupported &&
+                                (recording ? (
+                                    <button type="button" className="btn btn-danger btn-small" onClick={finishVoice}>
+                                        <Square size={13} fill="currentColor" />
+                                        Stop
+                                    </button>
+                                ) : (
+                                    <button type="button" className="btn btn-secondary btn-small" onClick={startVoice} disabled={reading}>
+                                        <Mic size={15} />
+                                        Speak
+                                    </button>
+                                ))}
                         </div>
 
-                        <p className="scan-note">Photos are read by Google Gemini and are not stored by Expensely.</p>
+                        <p className="scan-note">
+                            {voiceSupported ? "Photos and voice notes are" : "Photos are"} read by Google Gemini and are not stored by Expensely.
+                        </p>
                     </div>
                 )}
 
@@ -255,7 +365,7 @@ export function TransactionFormModal({
 
                     {error && <p className="form-error">{error}</p>}
 
-                    <button className={`btn btn-primary ${kind === "income" ? "btn-income" : ""}`} type="submit" disabled={saving || reading}>
+                    <button className={`btn btn-primary ${kind === "income" ? "btn-income" : ""}`} type="submit" disabled={saving || busy}>
                         {saving ? "Saving..." : isEdit ? "Save changes" : `Add ${noun}`}
                     </button>
                 </form>
