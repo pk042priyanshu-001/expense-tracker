@@ -27,10 +27,11 @@ function createApp() {
         })
     );
 
-    // Small bodies everywhere, except bill photos sent to /api/scan.
+    // Small bodies everywhere, except photos and voice notes sent for AI entry.
     const smallJson = express.json({ limit: "20kb" });
-    const photoJson = express.json({ limit: "8mb" });
-    app.use((req, res, next) => (req.path === "/api/scan" ? photoJson : smallJson)(req, res, next));
+    const fileJson = express.json({ limit: "8mb" });
+    const fileRoutes = new Set(["/api/scan", "/api/scan/voice"]);
+    app.use((req, res, next) => (fileRoutes.has(req.path) ? fileJson : smallJson)(req, res, next));
     app.use(cookieParser());
 
     app.get("/", (req, res) => {

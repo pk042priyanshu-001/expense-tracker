@@ -46,6 +46,13 @@ const description = z
     .trim()
     .max(200, "Description must be 200 characters or fewer");
 
+const entryKind = z.enum(["expense", "income"]).default("expense");
+
+// A file sent inside JSON as base64 text.
+function base64File({ empty, tooBig, max, bad }) {
+    return z.string().min(100, empty).max(max, tooBig).regex(/^[A-Za-z0-9+/]+={0,2}$/, bad);
+}
+
 const schemas = {
     signup: z.object({ name, email, password: newPassword }),
 
@@ -96,14 +103,29 @@ const schemas = {
 
     // A photo for bill scanning, sent as base64 (the app shrinks it first).
     scan: z.object({
-        kind: z.enum(["expense", "income"]).default("expense"),
+        kind: entryKind,
         mimeType: z.enum(["image/jpeg", "image/png", "image/webp"], "Please use a JPEG, PNG or WebP photo"),
-        image: z
-            .string()
-            .min(100, "That photo looks empty")
-            .max(7_000_000, "That photo is too large (max about 5 MB)")
-            .regex(/^[A-Za-z0-9+/]+={0,2}$/, "That photo couldn't be read"),
+        image: base64File({
+            max: 7_000_000,
+            empty: "That photo looks empty",
+            tooBig: "That photo is too large (max about 5 MB)",
+            bad: "That photo couldn't be read",
+        }),
         // The user's local date, used when the bill shows no date.
+        today: expenseDate,
+    }),
+
+    // A voice note, recorded by the app as 16 kHz mono WAV (about 1.3 MB of base64 for 30 seconds).
+    voice: z.object({
+        kind: entryKind,
+        mimeType: z.enum(["audio/wav"], "Please send a WAV recording"),
+        audio: base64File({
+            max: 2_000_000,
+            empty: "That recording is empty",
+            tooBig: "That recording is too long (max 30 seconds)",
+            bad: "That recording couldn't be read",
+        }),
+        // The user's local date, used to work out "yesterday" and so on.
         today: expenseDate,
     }),
 };

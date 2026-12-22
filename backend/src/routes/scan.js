@@ -8,7 +8,7 @@ const router = express.Router();
 
 router.use(requireAuth);
 
-// Lets the app show or hide the "Scan bill" button.
+// Lets the app show or hide the Photo and Speak buttons.
 router.get("/status", (req, res) => {
     res.json({ enabled: gemini.isEnabled() });
 });
@@ -16,6 +16,23 @@ router.get("/status", (req, res) => {
 function isoDate(date) {
     return date.toISOString().slice(0, 10);
 }
+
+// Single-line text, trimmed and capped, or null.
+function cleanText(value, maxLength) {
+    return typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, maxLength) || null : null;
+}
+
+function hasAmount(raw) {
+    return raw?.readable !== false && raw?.amount != null && Number(raw.amount) > 0;
+}
+
+function requireEnabled() {
+    if (!gemini.isEnabled()) {
+        throw new HttpError(503, "AI entry isn't set up on this server yet.");
+    }
+}
+
+const categoriesFor = (kind) => (kind === "income" ? INCOME_SOURCES : CATEGORIES);
 
 // Turns whatever the AI said into values our form accepts, dropping anything
 // that doesn't make sense instead of passing it on.
@@ -35,25 +52,23 @@ function clean(raw, categories, today) {
             ? dateText
             : null;
 
-    const description =
-        typeof raw?.description === "string" ? raw.description.replace(/\s+/g, " ").trim().slice(0, 200) || null : null;
+    const description = cleanText(raw?.description, 200);
 
     const category = categories.includes(raw?.category) ? raw.category : null;
 
     return { amount, date: date || today, dateFound: Boolean(date), description, category };
 }
 
+// A photo of a bill or payslip. Both routes share one daily limit per user.
 router.post("/", rateLimits.scan, async (req, res) => {
-    if (!gemini.isEnabled()) {
-        throw new HttpError(503, "Bill scanning isn't set up on this server yet.");
-    }
+    requireEnabled();
 
     const { kind, image, mimeType, today } = validate(schemas.scan, req.body);
-    const categories = kind === "income" ? INCOME_SOURCES : CATEGORIES;
+    const categories = categoriesFor(kind);
 
-    const raw = await gemini.readDocument({ kind, imageBase64: image, mimeType, categories, today });
+    const raw = await gemini.readInput({ source: "photo", kind, data: image, mimeType, categories, today });
 
-    if (raw?.readable === false || Number(raw?.amount) <= 0 || raw?.amount == null) {
+    if (!hasAmount(raw)) {
         throw new HttpError(
             422,
             kind === "income"
@@ -63,6 +78,30 @@ router.post("/", rateLimits.scan, async (req, res) => {
     }
 
     res.json({ kind, ...clean(raw, categories, today) });
+});
+
+// A short voice note such as "450 on dinner yesterday".
+router.post("/voice", rateLimits.scan, async (req, res) => {
+    requireEnabled();
+
+    const { kind, audio, mimeType, today } = validate(schemas.voice, req.body);
+    const categories = categoriesFor(kind);
+
+    const raw = await gemini.readInput({ source: "voice", kind, data: audio, mimeType, categories, today });
+    const transcript = cleanText(raw?.transcript, 300);
+
+    if (!hasAmount(raw)) {
+        const example = kind === "income" ? "Got 50,000 salary today" : "450 on dinner yesterday";
+
+        throw new HttpError(
+            422,
+            transcript
+                ? `I heard "${transcript}" but couldn't catch an amount. Try something like "${example}".`
+                : `Couldn't hear that clearly. Try again, saying something like "${example}".`
+        );
+    }
+
+    res.json({ kind, transcript, ...clean(raw, categories, today) });
 });
 
 module.exports = router;

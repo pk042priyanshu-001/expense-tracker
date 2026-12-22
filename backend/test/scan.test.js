@@ -209,3 +209,123 @@ describe("bill scanning", () => {
         assert.equal(geminiCalls.length, 1);
     });
 });
+
+const RECORDING = Buffer.alloc(3000, 5).toString("base64");
+
+const speak = (body) =>
+    browser.post("/api/scan/voice", { kind: "expense", mimeType: "audio/wav", audio: RECORDING, today: TODAY, ...body });
+
+describe("voice entry", () => {
+    test("requires sign in", async () => {
+        const res = await request(ctx.app).post("/api/scan/voice").set("X-Requested-With", "fetch").send({});
+        assert.equal(res.status, 401);
+    });
+
+    test("turns a voice note into form fields plus what was heard", async () => {
+        geminiAnswer = fakeReply({
+            readable: true,
+            transcript: "Spent 450 on dinner at Barbeque Nation yesterday",
+            amount: 450,
+            date: "2026-12-20",
+            description: "Dinner at Barbeque Nation",
+            category: "Food",
+        });
+
+        const res = await speak();
+
+        assert.equal(res.status, 200);
+        assert.deepEqual(res.body, {
+            kind: "expense",
+            transcript: "Spent 450 on dinner at Barbeque Nation yesterday",
+            amount: "450.00",
+            date: "2026-12-20",
+            dateFound: true,
+            description: "Dinner at Barbeque Nation",
+            category: "Food",
+        });
+    });
+
+    test("sends the recording with a voice prompt that knows today's weekday", async () => {
+        await speak({ kind: "income" });
+
+        const { body } = geminiCalls[0];
+        const parts = body.contents[0].parts;
+        assert.equal(parts[0].inlineData.mimeType, "audio/wav");
+        assert.equal(parts[0].inlineData.data, RECORDING);
+        assert.match(parts[1].text, /voice note/);
+        assert.match(parts[1].text, /RECEIVED/);
+        assert.match(parts[1].text, /Today is Monday, 2026-12-21/);
+        assert.ok(body.generationConfig.responseSchema.properties.transcript, "asks for a transcript");
+        assert.deepEqual(body.generationConfig.responseSchema.properties.category.enum.slice(0, 2), ["Salary", "Freelance"]);
+    });
+
+    test("photos don't ask for a transcript", async () => {
+        await scan();
+        assert.equal(geminiCalls[0].body.generationConfig.responseSchema.properties.transcript, undefined);
+    });
+
+    test("no date mentioned means today", async () => {
+        geminiAnswer = fakeReply({ readable: true, transcript: "200 auto", amount: 200, date: null, description: "Auto ride", category: "Transport" });
+
+        const res = await speak();
+        assert.equal(res.body.date, TODAY);
+        assert.equal(res.body.dateFound, false);
+    });
+
+    test("when no amount was said, shows what was heard", async () => {
+        geminiAnswer = fakeReply({ readable: false, transcript: "dinner with friends", amount: null, date: null, description: null, category: null });
+
+        const res = await speak();
+        assert.equal(res.status, 422);
+        assert.match(res.body.error, /I heard "dinner with friends"/);
+        assert.match(res.body.error, /450 on dinner yesterday/);
+    });
+
+    test("silence or noise gets a try-again message", async () => {
+        geminiAnswer = fakeReply({ readable: false, transcript: null, amount: null, date: null, description: null, category: null });
+
+        const res = await speak();
+        assert.equal(res.status, 422);
+        assert.match(res.body.error, /Couldn't hear that clearly/);
+    });
+
+    test("an empty AI reply gets a 422, not a crash", async () => {
+        geminiAnswer = { candidates: [] };
+        const res = await speak();
+        assert.equal(res.status, 422);
+        assert.match(res.body.error, /recording/);
+    });
+
+    test("rejects bad recordings before calling Gemini", async () => {
+        assert.equal((await speak({ mimeType: "audio/webm" })).status, 400);
+        assert.equal((await speak({ audio: "abc" })).status, 400);
+        assert.equal((await speak({ audio: "A".repeat(2_000_004) })).status, 400, "longer than about 45 seconds");
+        assert.equal(geminiCalls.length, 0);
+    });
+
+    test("accepts a full 30-second recording", async () => {
+        const thirtySeconds = Buffer.alloc(16_000 * 2 * 30 + 44, 1).toString("base64");
+        assert.equal((await speak({ audio: thirtySeconds })).status, 200);
+    });
+
+    test("is off when no Gemini key is configured", async () => {
+        const config = require("../src/config");
+        const saved = config.gemini.apiKey;
+        config.gemini.apiKey = undefined;
+
+        try {
+            assert.equal((await speak()).status, 503);
+        } finally {
+            config.gemini.apiKey = saved;
+        }
+    });
+
+    test("uses the same busy fallback as photos", async () => {
+        const good = fakeReply({ readable: true, transcript: "500 petrol", amount: 500, date: null, description: "Petrol", category: "Transport" });
+        geminiAnswer = (model) => (model === "gemini-4-hydrogen" ? new gemini.GeminiError(503, "high demand") : good);
+
+        const res = await speak();
+        assert.equal(res.status, 200);
+        assert.equal(geminiCalls.length, 2);
+    });
+});

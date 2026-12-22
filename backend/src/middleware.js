@@ -65,7 +65,7 @@ const rateLimits = {
         legacyHeaders: false,
         skip: () => config.isTest,
         keyGenerator: (req) => `user-${req.user.id}`,
-        message: { error: `You've used today's ${config.gemini.scansPerDay} bill scans. Try again tomorrow.` },
+        message: { error: `You've used all ${config.gemini.scansPerDay} AI entries for today (photos and voice). Try again tomorrow.` },
     }),
     api: limiter({ minutes: 15, limit: 600, message: "Too many requests. Please slow down." }),
     login: limiter({
