@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Camera, LoaderCircle, X } from "lucide-react";
+import { api } from "../api";
 import { KINDS, currencySymbol } from "../lib/constants";
 import { todayISO } from "../lib/format";
+import { prepareBillPhoto } from "../lib/image";
 
 function initialValues(entry, kind, defaultDate) {
     if (!entry) {
@@ -21,14 +23,30 @@ function initialValues(entry, kind, defaultDate) {
 //   entry:       the entry to edit (has `kind`), or null to add a new one
 //   defaultKind: "expense" | "income" when adding (can be switched in the dialog)
 //   defaultDate: "YYYY-MM-DD" to pre-fill when adding, e.g. from the calendar
-export function TransactionFormModal({ entry, defaultKind = "expense", defaultDate, currency, onSubmit, onClose }) {
+//   scanEnabled: show "Scan a bill" (only when the server has a Gemini key)
+export function TransactionFormModal({
+    entry,
+    defaultKind = "expense",
+    defaultDate,
+    currency,
+    scanEnabled = false,
+    onSubmit,
+    onClose,
+}) {
     const isEdit = Boolean(entry);
     const [kind, setKind] = useState(entry?.kind || defaultKind);
     const [values, setValues] = useState(() => initialValues(entry, entry?.kind || defaultKind, defaultDate));
     const [error, setError] = useState(null);
     const [saving, setSaving] = useState(false);
+    // Bill scanning: idle | reading | done | error
+    const [scan, setScan] = useState({ status: "idle" });
+    const [preview, setPreview] = useState(null);
 
     const config = KINDS[kind];
+    const reading = scan.status === "reading";
+
+    // Free the photo preview's memory when it changes or the dialog closes.
+    useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
     const noun = config.label.toLowerCase();
 
     useEffect(() => {
@@ -44,6 +62,37 @@ export function TransactionFormModal({ entry, defaultKind = "expense", defaultDa
         // Categories differ between expenses and income.
         setValues((current) => ({ ...current, category: "" }));
         setError(null);
+    };
+
+    const handlePhoto = async (event) => {
+        const file = event.target.files?.[0];
+        event.target.value = ""; // allow choosing the same photo again
+        if (!file) return;
+
+        setError(null);
+        setPreview(URL.createObjectURL(file));
+        setScan({ status: "reading" });
+
+        try {
+            const photo = await prepareBillPhoto(file);
+            const result = await api.post("/scan", {
+                kind,
+                image: photo.base64,
+                mimeType: photo.mimeType,
+                today: todayISO(),
+            });
+
+            // Fill in what was found; keep anything the AI couldn't read.
+            setValues((current) => ({
+                amount: result.amount ?? current.amount,
+                category: result.category ?? current.category,
+                description: result.description ?? current.description,
+                date: result.date || current.date,
+            }));
+            setScan({ status: "done", dateFound: result.dateFound, categoryFound: Boolean(result.category) });
+        } catch (err) {
+            setScan({ status: "error", message: err.message });
+        }
     };
 
     const handleSubmit = async (event) => {
@@ -85,10 +134,73 @@ export function TransactionFormModal({ entry, defaultKind = "expense", defaultDa
                                 aria-selected={kind === key}
                                 className={`${kind === key ? "active" : ""} ${key}`}
                                 onClick={() => switchKind(key)}
+                                disabled={reading}
                             >
                                 {label}
                             </button>
                         ))}
+                    </div>
+                )}
+
+                {!isEdit && scanEnabled && (
+                    <div className={`scan-area ${scan.status}`}>
+                        <div className="scan-row">
+                            {preview ? (
+                                <img src={preview} alt="Your photo" className="scan-thumb" />
+                            ) : (
+                                <div className="scan-thumb placeholder" aria-hidden="true">
+                                    <Camera size={20} />
+                                </div>
+                            )}
+
+                            <div className="scan-text" aria-live="polite">
+                                {scan.status === "idle" && (
+                                    <>
+                                        <strong>Scan a {kind === "income" ? "payslip or receipt" : "bill"}</strong>
+                                        <span>Take or choose a photo and the form fills itself in.</span>
+                                    </>
+                                )}
+                                {scan.status === "reading" && (
+                                    <>
+                                        <strong>
+                                            <LoaderCircle size={14} className="spin" /> Reading your photo...
+                                        </strong>
+                                        <span>This usually takes a few seconds.</span>
+                                    </>
+                                )}
+                                {scan.status === "done" && (
+                                    <>
+                                        <strong className="scan-ok">Filled in from your photo</strong>
+                                        <span>
+                                            Please check it before saving.
+                                            {!scan.dateFound && " No date found, so today is used."}
+                                            {!scan.categoryFound && ` Pick a ${config.categoryLabel.toLowerCase()}.`}
+                                        </span>
+                                    </>
+                                )}
+                                {scan.status === "error" && (
+                                    <>
+                                        <strong className="scan-bad">Couldn't scan that photo</strong>
+                                        <span>{scan.message}</span>
+                                    </>
+                                )}
+                            </div>
+
+                            <label className={`btn btn-secondary btn-small scan-pick ${reading ? "disabled" : ""}`}>
+                                <Camera size={15} />
+                                {preview ? "Another" : "Photo"}
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="visually-hidden"
+                                    onChange={handlePhoto}
+                                    disabled={reading}
+                                    aria-label="Choose a photo of a bill to scan"
+                                />
+                            </label>
+                        </div>
+
+                        <p className="scan-note">Photos are read by Google Gemini and are not stored by Expensely.</p>
                     </div>
                 )}
 
@@ -143,7 +255,7 @@ export function TransactionFormModal({ entry, defaultKind = "expense", defaultDa
 
                     {error && <p className="form-error">{error}</p>}
 
-                    <button className={`btn btn-primary ${kind === "income" ? "btn-income" : ""}`} type="submit" disabled={saving}>
+                    <button className={`btn btn-primary ${kind === "income" ? "btn-income" : ""}`} type="submit" disabled={saving || reading}>
                         {saving ? "Saving..." : isEdit ? "Save changes" : `Add ${noun}`}
                     </button>
                 </form>
