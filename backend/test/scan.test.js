@@ -45,6 +45,8 @@ after(async () => {
     await ctx.stop();
 });
 
+const firstModel = () => require("../src/config").gemini.models[0];
+
 const scan = (body) =>
     browser.post("/api/scan", { kind: "expense", mimeType: "image/jpeg", image: PHOTO, today: TODAY, ...body });
 
@@ -167,13 +169,13 @@ describe("bill scanning", () => {
 
     test("falls back to the next model when the first is busy", async () => {
         const good = geminiAnswer;
-        geminiAnswer = (model) => (model === "gemini-4-hydrogen" ? new gemini.GeminiError(503, "high demand") : good);
+        geminiAnswer = (model) => (model === firstModel() ? new gemini.GeminiError(503, "high demand") : good);
 
         const res = await scan();
 
         assert.equal(res.status, 200);
         assert.equal(res.body.amount, "1240.50");
-        assert.deepEqual(geminiCalls.map((c) => c.model), ["gemini-4-hydrogen", "gemini-flash-latest"]);
+        assert.deepEqual(geminiCalls.map((c) => c.model), require("../src/config").gemini.models.slice(0, 2));
     });
 
     test("when every model is busy, says so and asks to try again", async () => {
@@ -188,7 +190,7 @@ describe("bill scanning", () => {
 
     test("a timeout also tries the next model", async () => {
         const good = geminiAnswer;
-        geminiAnswer = (model) => (model === "gemini-4-hydrogen" ? new gemini.GeminiError(504, "timeout") : good);
+        geminiAnswer = (model) => (model === firstModel() ? new gemini.GeminiError(504, "timeout") : good);
         assert.equal((await scan()).status, 200);
     });
 
@@ -322,7 +324,7 @@ describe("voice entry", () => {
 
     test("uses the same busy fallback as photos", async () => {
         const good = fakeReply({ readable: true, transcript: "500 petrol", amount: 500, date: null, description: "Petrol", category: "Transport" });
-        geminiAnswer = (model) => (model === "gemini-4-hydrogen" ? new gemini.GeminiError(503, "high demand") : good);
+        geminiAnswer = (model) => (model === firstModel() ? new gemini.GeminiError(503, "high demand") : good);
 
         const res = await speak();
         assert.equal(res.status, 200);
