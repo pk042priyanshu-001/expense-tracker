@@ -115,6 +115,9 @@ const schemas = {
         today: expenseDate,
     }),
 
+    // GET /api/insights?today=YYYY-MM-DD: the user's own date, from the browser.
+    insights: z.object({ today: expenseDate }),
+
     // A voice note, recorded by the app as 16 kHz mono WAV (about 1.3 MB of base64 for 30 seconds).
     voice: z.object({
         kind: entryKind,
