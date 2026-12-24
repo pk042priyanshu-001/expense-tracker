@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { KeyRound, LogOut, ShieldCheck, Trash2, UserRound, Wallet } from "lucide-react";
+import { Check, KeyRound, LogOut, Palette, ShieldCheck, Trash2, UserRound, Wallet } from "lucide-react";
 import { api } from "../api";
 import { useAuth, useToast } from "../context/hooks";
 import { CURRENCIES } from "../lib/constants";
 import { PasswordInput } from "../components/PasswordInput";
+import { ACCENTS, THEMES, appearanceOf } from "../lib/appearance";
+import { nextFestival } from "../lib/festivals";
+import { formatDate, todayISO } from "../lib/format";
 
 function Section({ icon: Icon, title, description, children, danger = false }) {
     return (
@@ -102,6 +105,95 @@ function CurrencySection() {
                 <p className="muted small">
                     This changes the symbol shown; existing amounts are not converted.
                 </p>
+            </div>
+        </Section>
+    );
+}
+
+function AppearanceSection() {
+    const { user, setUser } = useAuth();
+    const toast = useToast();
+    const current = appearanceOf(user);
+    const upcoming = nextFestival(todayISO());
+
+    // Show the change at once; put it back if saving fails.
+    const change = async (update) => {
+        const before = user;
+        setUser({ ...user, ...update });
+
+        try {
+            const data = await api.patch("/users/me", update);
+            setUser(data.user);
+        } catch (err) {
+            setUser(before);
+            toast.error(err.message);
+        }
+    };
+
+    return (
+        <Section icon={Palette} title="Appearance" description="How Expensely looks for you. Saved to your account, so it follows you to other devices.">
+            <div className="form">
+                <div className="appearance-row">
+                    <span className="field-label" id="theme-label">Theme</span>
+                    <div className="segmented theme-picker" role="radiogroup" aria-labelledby="theme-label">
+                        {THEMES.map((theme) => (
+                            <button
+                                key={theme.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={current.theme === theme.id}
+                                className={current.theme === theme.id ? "active" : ""}
+                                onClick={() => change({ theme: theme.id })}
+                            >
+                                {theme.label}
+                            </button>
+                        ))}
+                    </div>
+                    <p className="muted small">Auto follows your phone or computer's light/dark setting.</p>
+                </div>
+
+                <div className="appearance-row">
+                    <span className="field-label" id="accent-label">Accent colour</span>
+                    <div className="accent-picker" role="radiogroup" aria-labelledby="accent-label">
+                        {ACCENTS.map((accent) => (
+                            <button
+                                key={accent.id}
+                                type="button"
+                                role="radio"
+                                aria-checked={current.accent === accent.id}
+                                aria-label={accent.label}
+                                title={accent.label}
+                                className={`accent-swatch ${current.accent === accent.id ? "active" : ""}`}
+                                style={{ "--swatch": accent.swatch }}
+                                onClick={() => change({ accent: accent.id })}
+                            >
+                                {current.accent === accent.id && <Check size={16} strokeWidth={3} />}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <label className="switch-row">
+                    <span>
+                        <strong>Festive decorations</strong>
+                        <span className="muted small">
+                            {!current.festive
+                                ? "Off. Turn on for greetings and decorations on festival days."
+                                : upcoming
+                                ? upcoming.today
+                                    ? `${upcoming.name} decorations are on the Dashboard now.`
+                                    : `Next up: ${upcoming.name}, from ${formatDate(upcoming.startsOn)}.`
+                                : "Greetings and decorations for Diwali, Holi, Independence Day, Christmas and New Year."}
+                        </span>
+                    </span>
+                    <input
+                        type="checkbox"
+                        role="switch"
+                        className="switch"
+                        checked={current.festive}
+                        onChange={(event) => change({ festive: event.target.checked })}
+                    />
+                </label>
             </div>
         </Section>
     );
@@ -249,6 +341,7 @@ export function Settings() {
             <div className="settings-grid">
                 <ProfileSection />
                 <CurrencySection />
+                <AppearanceSection />
                 <PasswordSection />
                 <SessionSection />
                 <DeleteAccountSection />

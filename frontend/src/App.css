@@ -2,8 +2,8 @@
 
 :root {
     font-family: "DM Sans", sans-serif;
-    color: #172033;
-    background: #f5f7fb;
+    color: var(--text);
+    background: var(--bg);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
 }
@@ -15,7 +15,7 @@
 body {
     margin: 0;
     min-width: 320px;
-    background: #f5f7fb;
+    background: var(--bg);
 }
 
 button,
@@ -38,7 +38,7 @@ button {
 .sidebar {
     width: 240px;
     min-height: 100vh;
-    background: #111827;
+    background: var(--sidebar-bg);
     color: white;
     padding: 26px 16px;
     display: flex;
@@ -65,7 +65,7 @@ button {
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    background: #7c5cff;
+    background: var(--accent-bright);
     display: grid;
     place-items: center;
     font-weight: 800;
@@ -81,7 +81,7 @@ button {
     border: none;
     text-decoration: none;
     background: transparent;
-    color: #9ca3af;
+    color: var(--sidebar-text);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -92,13 +92,13 @@ button {
 }
 
 .nav-item:hover {
-    background: #1f2937;
+    background: var(--sidebar-hover);
     color: white;
 }
 
 .nav-item.active {
-    background: #292044;
-    color: #b7a7ff;
+    background: var(--sidebar-active-bg);
+    color: var(--sidebar-active-text);
 }
 
 .sidebar-bottom {
@@ -109,9 +109,9 @@ button {
     display: flex;
     gap: 10px;
     padding: 14px;
-    border: 1px solid #293243;
+    border: 1px solid var(--sidebar-border);
     border-radius: 13px;
-    color: #aeb6c5;
+    color: var(--sidebar-tip-text);
 }
 
 .sidebar-tip strong {
@@ -150,24 +150,24 @@ button {
     display: flex;
     align-items: center;
     gap: 9px;
-    background: white;
-    border: 1px solid #e6e9ef;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 10px 13px;
-    color: #9ca3af;
+    color: var(--text-faint);
 }
 
 .search-box input {
     border: none;
     outline: none;
     width: 100%;
-    color: #172033;
+    color: var(--text);
     background: transparent;
 }
 
 .add-button {
     border: none;
-    background: #6d4aff;
+    background: var(--accent);
     color: white;
     display: flex;
     align-items: center;
@@ -175,13 +175,13 @@ button {
     padding: 11px 17px;
     border-radius: 9px;
     font-weight: 600;
-    box-shadow: 0 7px 18px rgba(109, 74, 255, 0.18);
+    box-shadow: 0 7px 18px var(--accent-glow);
     transition: 0.2s ease;
 }
 
 .add-button:hover {
     transform: translateY(-1px);
-    background: #5d3cf0;
+    background: var(--accent-hover);
 }
 
 /* WELCOME */
@@ -190,9 +190,63 @@ button {
     padding: 30px 0 25px;
 }
 
+/* Festive greeting: the welcome area becomes a soft banner with a small illustration. */
+.welcome.festive {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 18px 0 22px;
+    padding: 22px 26px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: linear-gradient(120deg, var(--festive-1), var(--festive-2));
+    overflow: hidden;
+}
+
+.welcome.festive h1 {
+    font-size: 28px;
+}
+
+.festive-christmas { --festive-1: color-mix(in srgb, #16a34a 10%, var(--surface)); --festive-2: color-mix(in srgb, #ef4444 9%, var(--surface)); }
+.festive-newyear { --festive-1: color-mix(in srgb, #6366f1 12%, var(--surface)); --festive-2: color-mix(in srgb, #f59e0b 10%, var(--surface)); }
+.festive-diwali { --festive-1: color-mix(in srgb, #f59e0b 14%, var(--surface)); --festive-2: color-mix(in srgb, #ea580c 10%, var(--surface)); }
+.festive-holi { --festive-1: color-mix(in srgb, #ec4899 10%, var(--surface)); --festive-2: color-mix(in srgb, #22c55e 9%, var(--surface)); }
+.festive-independence { --festive-1: color-mix(in srgb, #ff9933 13%, var(--surface)); --festive-2: color-mix(in srgb, #138808 10%, var(--surface)); }
+
+.festive-scene {
+    flex-shrink: 0;
+    width: 230px;
+    height: 115px;
+    color: var(--text-muted);
+}
+
+.festive-scene .twinkle { animation: twinkle 1.6s ease-in-out infinite; }
+.festive-scene .snowflake { animation: snowfall 6s linear infinite; }
+.festive-scene .flame { animation: flicker 0.9s ease-in-out infinite alternate; }
+.festive-scene .glow { animation: twinkle 2.2s ease-in-out infinite; }
+.festive-scene .burst { animation: burst 2.4s ease-out infinite; }
+.festive-scene .confetti { animation: confetti 3s ease-in-out infinite; }
+.festive-scene .splash { animation: splash 4s ease-in-out infinite; }
+.festive-scene .wave { animation: wave 3s ease-in-out infinite; transform-origin: 0 40px; }
+
+@keyframes twinkle { 50% { opacity: 0.35; } }
+@keyframes snowfall { from { transform: translateY(-40px); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(40px); opacity: 0; } }
+@keyframes flicker { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(0.92, 1.08) rotate(2deg); } }
+@keyframes burst { 0% { transform: scale(0.2); opacity: 0; } 25% { opacity: 1; } 70% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(1.1); opacity: 0; } }
+@keyframes confetti { 50% { transform: translateY(-8px) rotate(160deg); } }
+@keyframes splash { 50% { transform: scale(1.12); } }
+@keyframes wave { 50% { transform: skewY(-3deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .festive-scene * {
+        animation: none !important;
+    }
+}
+
 .eyebrow {
     margin: 0 0 7px;
-    color: #7c5cff;
+    color: var(--accent-bright);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.11em;
@@ -206,7 +260,7 @@ button {
 }
 
 .welcome p:not(.eyebrow) {
-    color: #8a92a3;
+    color: var(--text-faint);
     margin: 7px 0 0;
 }
 
@@ -219,8 +273,8 @@ button {
 }
 
 .stat-card {
-    background: white;
-    border: 1px solid #e8eaf0;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 15px;
     padding: 20px;
     position: relative;
@@ -231,9 +285,9 @@ button {
 }
 
 .stat-card.primary {
-    background: #191331;
+    background: var(--hero-bg);
     color: white;
-    border-color: #191331;
+    border-color: var(--hero-bg);
 }
 
 .stat-icon {
@@ -242,28 +296,28 @@ button {
     border-radius: 11px;
     display: grid;
     place-items: center;
-    background: #eeeaff;
-    color: #6d4aff;
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
 .stat-icon.green {
-    background: #e6f8ef;
-    color: #15966b;
+    background: var(--green-soft);
+    color: var(--green);
 }
 
 .stat-icon.purple {
-    background: #f0eaff;
-    color: #7959e8;
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
 .stat-card p {
     margin: 0 0 5px;
     font-size: 12px;
-    color: #8991a2;
+    color: var(--text-faint);
 }
 
 .stat-card.primary p {
-    color: #b8b0cc;
+    color: var(--hero-muted);
 }
 
 .stat-card h2 {
@@ -277,7 +331,7 @@ button {
     top: 20px;
     right: 20px;
     font-size: 11px;
-    color: #9aa1af;
+    color: var(--text-fainter);
 }
 
 /* PANELS */
@@ -291,8 +345,8 @@ button {
 
 .panel,
 .transactions-panel {
-    background: white;
-    border: 1px solid #e8eaf0;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 15px;
 }
 
@@ -315,15 +369,15 @@ button {
 
 .panel-header p {
     margin: 5px 0 0;
-    color: #9299a8;
+    color: var(--text-faint);
     font-size: 12px;
 }
 
 .period-pill,
 .transaction-count {
     padding: 6px 10px;
-    background: #f5f4fa;
-    color: #7d8290;
+    background: var(--surface-muted);
+    color: var(--text-muted);
     border-radius: 7px;
     font-size: 11px;
 }
@@ -338,8 +392,8 @@ button {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    color: #6d4fe6;
-    background: #f1edff;
+    color: var(--accent);
+    background: var(--accent-soft);
     white-space: nowrap;
 }
 
@@ -355,22 +409,22 @@ button {
     gap: 12px;
     padding: 14px;
     border-radius: 12px;
-    border: 1px solid #eceaf6;
-    background: #fbfaff;
+    border: 1px solid var(--border);
+    background: var(--accent-softest);
 }
 
 .insight-card h4 {
     margin: 1px 0 4px;
     font-family: "Manrope", sans-serif;
     font-size: 13.5px;
-    color: #172033;
+    color: var(--text);
     line-height: 1.35;
 }
 
 .insight-card p {
     margin: 0;
     font-size: 12.5px;
-    color: #626a7a;
+    color: var(--text-muted);
     line-height: 1.5;
 }
 
@@ -381,34 +435,34 @@ button {
     border-radius: 10px;
     display: grid;
     place-items: center;
-    color: #7c5cff;
-    background: #eeeaff;
+    color: var(--accent-bright);
+    background: var(--accent-soft);
 }
 
 .insight-card.positive {
-    background: #f4fbf8;
-    border-color: #d6f0e4;
+    background: var(--green-softer);
+    border-color: var(--green-border);
 }
 
 .insight-card.positive .insight-icon {
-    color: #0f8a5f;
-    background: #dcf3e9;
+    color: var(--green-text);
+    background: var(--green-soft);
 }
 
 .insight-card.warning {
-    background: #fffaf2;
-    border-color: #f6e3c4;
+    background: var(--amber-softer);
+    border-color: var(--amber-border);
 }
 
 .insight-card.warning .insight-icon {
-    color: #c27803;
-    background: #fdefd6;
+    color: var(--amber-text);
+    background: var(--amber-soft);
 }
 
 .insight-card.skeleton {
     height: 92px;
     border-color: transparent;
-    background: linear-gradient(90deg, #f3f2f8 25%, #faf9fd 50%, #f3f2f8 75%);
+    background: linear-gradient(90deg, var(--skeleton-1) 25%, var(--skeleton-2) 50%, var(--skeleton-1) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.4s linear infinite;
 }
@@ -432,13 +486,13 @@ button {
     gap: 12px;
     margin-top: 16px;
     font-size: 13px;
-    color: #7d8290;
+    color: var(--text-muted);
 }
 
 .money-tips {
     margin-top: 20px;
     padding-top: 18px;
-    border-top: 1px solid #f0f1f5;
+    border-top: 1px solid var(--divider);
 }
 
 .money-tips h4 {
@@ -448,11 +502,11 @@ button {
     margin: 0 0 10px;
     font-family: "Manrope", sans-serif;
     font-size: 13.5px;
-    color: #172033;
+    color: var(--text);
 }
 
 .money-tips h4 svg {
-    color: #c27803;
+    color: var(--amber-text);
 }
 
 .money-tips ul {
@@ -467,12 +521,12 @@ button {
 .money-tips li {
     font-size: 12.5px;
     line-height: 1.5;
-    color: #626a7a;
+    color: var(--text-muted);
 }
 
 .money-tips li strong {
     display: block;
-    color: #343b4b;
+    color: var(--text-2);
     font-size: 13px;
     margin-bottom: 2px;
 }
@@ -480,7 +534,7 @@ button {
 .tips-note {
     margin: 12px 0 0;
     font-size: 10.5px;
-    color: #9aa1af;
+    color: var(--text-fainter);
 }
 
 /* CATEGORY */
@@ -512,8 +566,8 @@ button {
     width: 32px;
     height: 32px;
     border-radius: 9px;
-    background: #f2efff;
-    color: #7052ed;
+    background: var(--accent-soft);
+    color: var(--accent);
     display: grid;
     place-items: center;
 }
@@ -527,7 +581,7 @@ button {
 
 .progress-track {
     height: 6px;
-    background: #edf0f4;
+    background: var(--track);
     border-radius: 100px;
     overflow: hidden;
     flex: 1;
@@ -535,7 +589,7 @@ button {
 
 .progress-fill {
     height: 100%;
-    background: #7355ef;
+    background: var(--accent);
     border-radius: inherit;
 }
 
@@ -587,7 +641,7 @@ button {
 .chart-label {
     text-align: center;
     font-size: 10px;
-    color: #9aa1af;
+    color: var(--text-fainter);
 }
 
 .chart-bar {
@@ -595,20 +649,20 @@ button {
     min-height: 8px;
     background: linear-gradient(
         to top,
-        #6f50ed,
-        #a18aff
+        var(--accent),
+        var(--accent-light)
     );
     border-radius: 5px 5px 0 0;
 }
 
 .chart-bar.empty {
-    background: #edf0f4;
+    background: var(--track);
 }
 
 .chart-footer {
     display: flex;
     justify-content: space-between;
-    color: #969dab;
+    color: var(--text-fainter);
     font-size: 11px;
     padding-top: 13px;
 }
@@ -628,7 +682,7 @@ button {
 
 .transactions-panel .panel-header {
     padding: 23px;
-    border-bottom: 1px solid #eef0f3;
+    border-bottom: 1px solid var(--divider);
 }
 
 .transaction-list {
@@ -644,7 +698,7 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #f0f1f4;
+    border-bottom: 1px solid var(--divider);
     transition: 0.15s ease;
 }
 
@@ -653,7 +707,7 @@ button {
 }
 
 .transaction-row:hover {
-    background: #fafaff;
+    background: var(--accent-softest);
 }
 
 .transaction-left,
@@ -672,8 +726,8 @@ button {
     border-radius: 11px;
     display: grid;
     place-items: center;
-    background: #f2efff;
-    color: #7052ed;
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
 .transaction-left strong {
@@ -685,7 +739,7 @@ button {
 .transaction-left span {
     display: block;
     font-size: 11px;
-    color: #979eac;
+    color: var(--text-fainter);
 }
 
 .transaction-right {
@@ -704,33 +758,33 @@ button {
 .transaction-actions button {
     width: 31px;
     height: 31px;
-    border: 1px solid #e8eaf0;
-    background: white;
-    color: #747b8a;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
     border-radius: 8px;
     display: grid;
     place-items: center;
 }
 
 .transaction-actions button:hover {
-    background: #f4f1ff;
-    color: #6d4aff;
+    background: var(--accent-softer);
+    color: var(--accent);
 }
 
 .transaction-actions .delete-action:hover {
-    background: #fff0f0;
-    color: #e24b4b;
+    background: var(--red-soft);
+    color: var(--red);
 }
 
 .empty-state {
     padding: 55px 20px;
     text-align: center;
-    color: #9aa1af;
+    color: var(--text-fainter);
 }
 
 .empty-state h3 {
     margin: 12px 0 5px;
-    color: #444b5b;
+    color: var(--text-2);
     font-size: 15px;
 }
 
@@ -740,7 +794,7 @@ button {
 }
 
 .empty-text {
-    color: #9aa1af;
+    color: var(--text-fainter);
     font-size: 13px;
 }
 
@@ -749,7 +803,7 @@ button {
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(17, 24, 39, 0.5);
+    background: var(--overlay);
     backdrop-filter: blur(5px);
     display: grid;
     place-items: center;
@@ -761,10 +815,10 @@ button {
     width: min(460px, 100%);
     max-height: calc(100vh - 40px);
     overflow-y: auto;
-    background: white;
+    background: var(--surface);
     border-radius: 17px;
     padding: 25px;
-    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 25px 80px var(--shadow-strong);
 }
 
 .modal-header {
@@ -782,8 +836,8 @@ button {
 
 .close-button {
     border: none;
-    background: #f3f4f7;
-    color: #6e7584;
+    background: var(--surface-muted);
+    color: var(--text-muted);
     width: 34px;
     height: 34px;
     border-radius: 9px;
@@ -801,7 +855,7 @@ button {
     display: flex;
     flex-direction: column;
     gap: 7px;
-    color: #4f5665;
+    color: var(--text-label);
     font-size: 12px;
     font-weight: 600;
 }
@@ -809,18 +863,18 @@ button {
 .form input,
 .form select {
     width: 100%;
-    border: 1px solid #e1e4ea;
+    border: 1px solid var(--border-strong);
     border-radius: 9px;
     padding: 11px 12px;
     outline: none;
-    color: #172033;
-    background: white;
+    color: var(--text);
+    background: var(--surface);
 }
 
 .form input:focus,
 .form select:focus {
-    border-color: #7c5cff;
-    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.1);
+    border-color: var(--accent-bright);
+    box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .input-prefix {
@@ -832,7 +886,7 @@ button {
     left: 12px;
     top: 50%;
     transform: translateY(-50%);
-    color: #777f8f;
+    color: var(--text-muted);
 }
 
 .input-prefix input {
@@ -841,8 +895,8 @@ button {
 
 .form input:disabled,
 .form select:disabled {
-    background: #f5f6f9;
-    color: #8a92a3;
+    background: var(--surface-hover);
+    color: var(--text-faint);
 }
 
 /* BUTTONS */
@@ -865,12 +919,12 @@ button {
 }
 
 .btn-primary {
-    background: #6d4aff;
+    background: var(--accent);
     color: white;
 }
 
 .btn-primary:not(:disabled):hover {
-    background: #5d3cf0;
+    background: var(--accent-hover);
 }
 
 .form > .btn-primary {
@@ -879,22 +933,22 @@ button {
 }
 
 .btn-secondary {
-    background: white;
-    color: #343b4b;
-    border-color: #e1e4ea;
+    background: var(--surface);
+    color: var(--text-2);
+    border-color: var(--border-strong);
 }
 
 .btn-secondary:not(:disabled):hover {
-    background: #f5f6f9;
+    background: var(--surface-hover);
 }
 
 .btn-danger {
-    background: #e24b4b;
+    background: var(--red);
     color: white;
 }
 
 .btn-danger:not(:disabled):hover {
-    background: #c93a3a;
+    background: var(--red-text);
 }
 
 .button-row {
@@ -906,7 +960,7 @@ button {
 .icon-button {
     border: none;
     background: transparent;
-    color: #9ca3af;
+    color: var(--sidebar-text);
     width: 32px;
     height: 32px;
     border-radius: 8px;
@@ -916,12 +970,12 @@ button {
 }
 
 .icon-button:hover {
-    background: #1f2937;
+    background: var(--sidebar-hover);
     color: white;
 }
 
 .text-link {
-    color: #6d4aff;
+    color: var(--accent);
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
@@ -937,8 +991,8 @@ button {
     margin: 0;
     padding: 10px 12px;
     border-radius: 9px;
-    background: #fff0f0;
-    color: #c93a3a;
+    background: var(--red-soft);
+    color: var(--red-text);
     font-size: 13px;
 }
 
@@ -948,7 +1002,7 @@ button {
 }
 
 .hint {
-    color: #9aa1af;
+    color: var(--text-fainter);
     font-weight: 500;
     font-size: 11px;
 }
@@ -974,7 +1028,7 @@ button {
     transform: translateY(-50%);
     border: none;
     background: transparent;
-    color: #8a92a3;
+    color: var(--text-faint);
     width: 32px;
     height: 32px;
     border-radius: 7px;
@@ -983,12 +1037,12 @@ button {
 }
 
 .password-input button:hover {
-    background: #f3f4f7;
-    color: #343b4b;
+    background: var(--surface-muted);
+    color: var(--text-2);
 }
 
 .muted {
-    color: #8a92a3;
+    color: var(--text-faint);
     margin: 8px 0 0;
 }
 
@@ -1012,8 +1066,8 @@ button {
 }
 
 .notice.success {
-    background: #e6f8ef;
-    color: #0f6e4e;
+    background: var(--green-soft);
+    color: var(--green-text);
 }
 
 .spin {
@@ -1033,7 +1087,7 @@ button {
     align-items: center;
     gap: 10px;
     padding: 12px;
-    border: 1px solid #293243;
+    border: 1px solid var(--sidebar-border);
     border-radius: 13px;
 }
 
@@ -1041,8 +1095,8 @@ button {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: #292044;
-    color: #b7a7ff;
+    background: var(--sidebar-active-bg);
+    color: var(--sidebar-active-text);
     display: grid;
     place-items: center;
     font-weight: 800;
@@ -1068,7 +1122,7 @@ button {
 
 .user-card-text span {
     font-size: 11px;
-    color: #9ca3af;
+    color: var(--sidebar-text);
 }
 
 /* MOBILE NAV (shown only on small screens) */
@@ -1087,7 +1141,7 @@ button {
     right: 0;
     bottom: 0;
     z-index: 50;
-    background: #111827;
+    background: var(--sidebar-bg);
     padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
     justify-content: space-around;
 }
@@ -1138,17 +1192,17 @@ button {
 
 .settings-heading p {
     margin: 4px 0 0;
-    color: #9299a8;
+    color: var(--text-faint);
     font-size: 12px;
 }
 
 .settings-section.danger {
-    border-color: #f6d4d4;
+    border-color: var(--red-border);
 }
 
 .transaction-icon.danger {
-    background: #fff0f0;
-    color: #e24b4b;
+    background: var(--red-soft);
+    color: var(--red);
 }
 
 /* AUTH PAGES */
@@ -1161,18 +1215,18 @@ button {
     justify-content: center;
     padding: 30px 18px;
     background:
-        radial-gradient(circle at 15% 10%, rgba(124, 92, 255, 0.12), transparent 40%),
-        radial-gradient(circle at 85% 90%, rgba(21, 150, 107, 0.08), transparent 40%),
-        #f5f7fb;
+        radial-gradient(circle at 15% 10%, var(--accent-ring), transparent 40%),
+        radial-gradient(circle at 85% 90%, color-mix(in srgb, var(--green) 8%, transparent), transparent 40%),
+        var(--bg);
 }
 
 .auth-card {
     width: min(420px, 100%);
-    background: white;
-    border: 1px solid #e8eaf0;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 18px;
     padding: 32px 30px;
-    box-shadow: 0 20px 60px rgba(23, 32, 51, 0.07);
+    box-shadow: 0 20px 60px var(--shadow);
 }
 
 .auth-brand {
@@ -1198,7 +1252,7 @@ button {
 
 .auth-subtitle {
     margin: 8px 0 24px;
-    color: #8a92a3;
+    color: var(--text-faint);
     font-size: 14px;
     line-height: 1.5;
 }
@@ -1210,12 +1264,12 @@ button {
 
 .auth-footer {
     margin: 20px 0 0;
-    color: #6e7584;
+    color: var(--text-muted);
     font-size: 13px;
 }
 
 .auth-footer a {
-    color: #6d4aff;
+    color: var(--accent);
     font-weight: 700;
     text-decoration: none;
 }
@@ -1228,7 +1282,7 @@ button {
 
 .full-page-status {
     text-align: center;
-    color: #6e7584;
+    color: var(--text-muted);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1238,7 +1292,7 @@ button {
 
 .full-page-status h2 {
     margin: 0;
-    color: #172033;
+    color: var(--text);
     font-family: "Manrope", sans-serif;
 }
 
@@ -1266,7 +1320,7 @@ button {
     max-width: 420px;
     padding: 12px 12px 12px 14px;
     border-radius: 11px;
-    background: #111827;
+    background: var(--sidebar-bg);
     color: white;
     font-size: 13px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
@@ -1288,7 +1342,7 @@ button {
 .toast button {
     border: none;
     background: transparent;
-    color: #9ca3af;
+    color: var(--sidebar-text);
     display: grid;
     place-items: center;
     padding: 2px;
@@ -1305,7 +1359,7 @@ button {
 
 a:focus-visible,
 button:focus-visible {
-    outline: 2px solid #7c5cff;
+    outline: 2px solid var(--accent-bright);
     outline-offset: 2px;
 }
 
@@ -1319,17 +1373,17 @@ button:focus-visible {
 .square-button {
     width: 34px;
     height: 34px;
-    border: 1px solid #e1e4ea;
-    background: white;
-    color: #4f5665;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-label);
     border-radius: 9px;
     display: grid;
     place-items: center;
 }
 
 .square-button:hover {
-    background: #f4f1ff;
-    color: #6d4aff;
+    background: var(--accent-softer);
+    color: var(--accent);
 }
 
 .calendar-layout {
@@ -1370,44 +1424,44 @@ button:focus-visible {
     text-align: center;
     font-size: 11px;
     font-weight: 700;
-    color: #9aa1af;
+    color: var(--text-fainter);
     padding-bottom: 4px;
 }
 
 .calendar-day {
     height: 78px;
-    border: 1px solid #eef0f3;
+    border: 1px solid var(--divider);
     border-radius: 10px;
-    background: white;
+    background: var(--surface);
     padding: 8px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     align-items: flex-start;
     text-align: left;
-    color: #172033;
+    color: var(--text);
     transition: 0.15s ease;
     min-width: 0;
 }
 
 .calendar-day:hover {
-    border-color: #c9b9ff;
+    border-color: var(--accent-border);
 }
 
 .calendar-day.level-1 {
-    background: #f6f3ff;
+    background: var(--heat-1);
 }
 
 .calendar-day.level-2 {
-    background: #ebe4ff;
+    background: var(--heat-2);
 }
 
 .calendar-day.level-3 {
-    background: #dbd0ff;
+    background: var(--heat-3);
 }
 
 .calendar-day.level-4 {
-    background: #c7b6ff;
+    background: var(--heat-4);
 }
 
 .calendar-day.outside {
@@ -1415,8 +1469,8 @@ button:focus-visible {
 }
 
 .calendar-day.selected {
-    border-color: #6d4aff;
-    box-shadow: 0 0 0 2px #6d4aff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
 }
 
 .day-number {
@@ -1431,14 +1485,14 @@ button:focus-visible {
 }
 
 .calendar-day.today .day-number {
-    background: #6d4aff;
+    background: var(--accent);
     color: white;
 }
 
 .day-amount {
     font-size: 11px;
     font-weight: 700;
-    color: #3d2e8c;
+    color: var(--accent-ink);
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1452,7 +1506,7 @@ button:focus-visible {
     gap: 4px;
     margin-top: 14px;
     font-size: 11px;
-    color: #9aa1af;
+    color: var(--text-fainter);
 }
 
 .calendar-legend span {
@@ -1463,24 +1517,24 @@ button:focus-visible {
     width: 14px;
     height: 14px;
     border-radius: 4px;
-    border: 1px solid #eef0f3;
-    background: white;
+    border: 1px solid var(--divider);
+    background: var(--surface);
 }
 
 .calendar-legend i.level-1 {
-    background: #f6f3ff;
+    background: var(--heat-1);
 }
 
 .calendar-legend i.level-2 {
-    background: #ebe4ff;
+    background: var(--heat-2);
 }
 
 .calendar-legend i.level-3 {
-    background: #dbd0ff;
+    background: var(--heat-3);
 }
 
 .calendar-legend i.level-4 {
-    background: #c7b6ff;
+    background: var(--heat-4);
 }
 
 .day-panel {
@@ -1499,31 +1553,31 @@ button:focus-visible {
 }
 
 .add-button.income {
-    background: white;
-    color: #15966b;
-    border: 1px solid #bfe9d6;
+    background: var(--surface);
+    color: var(--green);
+    border: 1px solid var(--green-border);
     box-shadow: none;
 }
 
 .add-button.income:hover {
-    background: #f0fbf6;
+    background: var(--green-softer);
 }
 
 .btn-primary.btn-income {
-    background: #15966b;
+    background: var(--green);
 }
 
 .btn-primary.btn-income:not(:disabled):hover {
-    background: #10805b;
+    background: var(--green-hover);
 }
 
 .btn.income {
-    color: #15966b;
+    color: var(--green);
 }
 
 .transaction-row.income .transaction-icon {
-    background: #e6f8ef;
-    color: #15966b;
+    background: var(--green-soft);
+    color: var(--green);
 }
 
 .transaction-amount {
@@ -1531,7 +1585,7 @@ button:focus-visible {
 }
 
 .transaction-row.income .transaction-amount {
-    color: #15966b;
+    color: var(--green);
 }
 
 .segmented {
@@ -1540,7 +1594,7 @@ button:focus-visible {
     gap: 4px;
     padding: 4px;
     margin-bottom: 20px;
-    background: #f3f4f7;
+    background: var(--surface-muted);
     border-radius: 11px;
 }
 
@@ -1550,33 +1604,33 @@ button:focus-visible {
     padding: 9px;
     border-radius: 8px;
     font-weight: 700;
-    color: #6e7584;
+    color: var(--text-muted);
 }
 
 .segmented button.active {
-    background: white;
-    box-shadow: 0 1px 4px rgba(23, 32, 51, 0.1);
+    background: var(--surface);
+    box-shadow: 0 1px 4px var(--shadow);
 }
 
 .segmented button.active.expense {
-    color: #6d4aff;
+    color: var(--accent);
 }
 
 .segmented button.active.income {
-    color: #15966b;
+    color: var(--green);
 }
 
 .tab-bar {
     display: flex;
     gap: 6px;
     padding: 12px 23px;
-    border-bottom: 1px solid #eef0f3;
+    border-bottom: 1px solid var(--divider);
 }
 
 .tab-bar button {
-    border: 1px solid #e1e4ea;
-    background: white;
-    color: #4f5665;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-label);
     border-radius: 999px;
     padding: 6px 14px;
     font-size: 12px;
@@ -1584,8 +1638,8 @@ button:focus-visible {
 }
 
 .tab-bar button.active {
-    background: #6d4aff;
-    border-color: #6d4aff;
+    background: var(--accent);
+    border-color: var(--accent);
     color: white;
 }
 
@@ -1616,7 +1670,7 @@ button:focus-visible {
     align-items: flex-end;
     justify-content: center;
     gap: 4px;
-    border-bottom: 1px solid #eceef2;
+    border-bottom: 1px solid var(--divider);
     padding-top: 16px;
 }
 
@@ -1627,11 +1681,11 @@ button:focus-visible {
 }
 
 .comparison-bar.income {
-    background: #34c38f;
+    background: var(--green-chart);
 }
 
 .comparison-bar.spent {
-    background: #7355ef;
+    background: var(--accent);
 }
 
 .comparison-bar span {
@@ -1642,7 +1696,7 @@ button:focus-visible {
     margin-bottom: 3px;
     font-size: 9px;
     font-weight: 600;
-    color: #6e7584;
+    color: var(--text-muted);
     white-space: nowrap;
 }
 
@@ -1652,7 +1706,7 @@ button:focus-visible {
     gap: 16px;
     margin-top: 12px;
     font-size: 11px;
-    color: #6e7584;
+    color: var(--text-muted);
 }
 
 .chart-legend i {
@@ -1665,11 +1719,11 @@ button:focus-visible {
 }
 
 .chart-legend i.income {
-    background: #34c38f;
+    background: var(--green-chart);
 }
 
 .chart-legend i.spent {
-    background: #7355ef;
+    background: var(--accent);
 }
 
 /* CALENDAR INCOME */
@@ -1685,14 +1739,14 @@ button:focus-visible {
 .day-income {
     font-size: 11px;
     font-weight: 700;
-    color: #0f8a5f;
+    color: var(--green-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .legend-income {
-    color: #0f8a5f;
+    color: var(--green-text);
     font-weight: 600;
     margin-right: auto !important;
 }
@@ -1701,14 +1755,14 @@ button:focus-visible {
     display: flex;
     gap: 8px;
     padding: 12px 23px;
-    border-bottom: 1px solid #eef0f3;
+    border-bottom: 1px solid var(--divider);
 }
 
 /* BILL SCANNING */
 
 .scan-area {
-    border: 1px dashed #c9b9ff;
-    background: #faf8ff;
+    border: 1px dashed var(--accent-border);
+    background: var(--accent-softest);
     border-radius: 12px;
     padding: 12px;
     margin-bottom: 18px;
@@ -1716,14 +1770,14 @@ button:focus-visible {
 
 .scan-area.done {
     border-style: solid;
-    border-color: #9fdcc2;
-    background: #f2fbf7;
+    border-color: var(--green-border);
+    background: var(--green-softer);
 }
 
 .scan-area.error {
     border-style: solid;
-    border-color: #f3c5c5;
-    background: #fff6f6;
+    border-color: var(--red-border);
+    background: var(--red-softer);
 }
 
 .scan-row {
@@ -1738,15 +1792,15 @@ button:focus-visible {
     border-radius: 9px;
     object-fit: cover;
     flex-shrink: 0;
-    border: 1px solid #e1e4ea;
-    background: white;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
 }
 
 .scan-thumb.placeholder {
     display: grid;
     place-items: center;
-    color: #7c5cff;
-    background: #eeeaff;
+    color: var(--accent-bright);
+    background: var(--accent-soft);
     border-color: transparent;
 }
 
@@ -1754,7 +1808,7 @@ button:focus-visible {
     flex: 1;
     min-width: 0;
     font-size: 12px;
-    color: #6e7584;
+    color: var(--text-muted);
     line-height: 1.4;
 }
 
@@ -1762,17 +1816,17 @@ button:focus-visible {
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #172033;
+    color: var(--text);
     font-size: 13px;
     margin-bottom: 2px;
 }
 
 .scan-text .scan-ok {
-    color: #0f8a5f;
+    color: var(--green-text);
 }
 
 .scan-text .scan-bad {
-    color: #c93a3a;
+    color: var(--red-text);
 }
 
 .scan-actions {
@@ -1791,12 +1845,12 @@ button:focus-visible {
 }
 
 .scan-text .scan-live {
-    color: #c93a3a;
+    color: var(--red-text);
 }
 
 .scan-text .scan-heard {
     display: block;
-    color: #3d4556;
+    color: var(--text-2);
     font-style: italic;
     margin-bottom: 2px;
     overflow-wrap: anywhere;
@@ -1806,13 +1860,13 @@ button:focus-visible {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #e04848;
+    background: var(--red);
     animation: rec-blink 1s ease-in-out infinite;
 }
 
 .scan-thumb.placeholder.listening {
-    color: #e04848;
-    background: #fdeaea;
+    color: var(--red);
+    background: var(--red-soft);
     animation: rec-pulse 1.4s ease-out infinite;
 }
 
@@ -1824,10 +1878,10 @@ button:focus-visible {
 
 @keyframes rec-pulse {
     0% {
-        box-shadow: 0 0 0 0 rgba(224, 72, 72, 0.35);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 35%, transparent);
     }
     100% {
-        box-shadow: 0 0 0 10px rgba(224, 72, 72, 0);
+        box-shadow: 0 0 0 10px transparent;
     }
 }
 
@@ -1839,7 +1893,7 @@ button:focus-visible {
 }
 
 .scan-pick:focus-within {
-    outline: 2px solid #7c5cff;
+    outline: 2px solid var(--accent-bright);
     outline-offset: 2px;
 }
 
@@ -1851,7 +1905,7 @@ button:focus-visible {
 .scan-note {
     margin: 8px 0 0;
     font-size: 10.5px;
-    color: #9aa1af;
+    color: var(--text-fainter);
 }
 
 .segmented button:disabled {
@@ -1859,6 +1913,123 @@ button:focus-visible {
 }
 
 /* Hidden from view but still reachable by keyboard and screen readers. */
+/* APPEARANCE SETTINGS */
+
+.appearance-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-label);
+}
+
+.theme-picker {
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+}
+
+.theme-picker button.active {
+    color: var(--accent-text);
+}
+
+:root[data-theme="dark"] .theme-picker button.active {
+    background: var(--border-strong);
+}
+
+.accent-picker {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.accent-swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    background: var(--swatch);
+    color: white;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px var(--border-strong);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.accent-swatch:hover {
+    transform: scale(1.08);
+}
+
+.accent-swatch.active {
+    box-shadow: 0 0 0 2px var(--swatch);
+}
+
+.form .switch-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+}
+
+.switch-row > span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.switch-row strong {
+    font-size: 13px;
+    color: var(--text-label);
+}
+
+.form .switch {
+    appearance: none;
+    padding: 0;
+    border: none;
+    flex-shrink: 0;
+    width: 42px;
+    height: 24px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--border-strong);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease;
+}
+
+.form .switch:checked {
+    background: var(--accent);
+}
+
+.switch:checked::after {
+    transform: translateX(18px);
+}
+
+.form .switch:focus-visible {
+    box-shadow: none;
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 2px;
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -1908,6 +2079,20 @@ button:focus-visible {
 
     .topbar {
         height: 70px;
+    }
+
+    .welcome.festive {
+        padding: 18px;
+        gap: 8px;
+    }
+
+    .welcome.festive h1 {
+        font-size: 22px;
+    }
+
+    .festive-scene {
+        width: 120px;
+        height: 64px;
     }
 
     .search-box {

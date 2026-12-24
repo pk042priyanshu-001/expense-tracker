@@ -56,6 +56,9 @@ function publicUser(user) {
         name: user.name,
         email: user.email,
         currency: user.currency,
+        theme: user.theme,
+        accent: user.accent,
+        festive: user.festive,
         created_at: user.created_at,
     };
 }

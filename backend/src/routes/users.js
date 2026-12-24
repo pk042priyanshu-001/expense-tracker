@@ -12,17 +12,20 @@ const router = express.Router();
 router.use(requireAuth);
 
 router.patch("/me", async (req, res) => {
-    const { name, currency } = validate(schemas.updateProfile, req.body);
+    const { name, currency, theme, accent, festive } = validate(schemas.updateProfile, req.body);
 
     // COALESCE keeps the current value for any field that wasn't sent.
     const { rows } = await db.query(
         `UPDATE users
          SET name = COALESCE($1, name),
              currency = COALESCE($2, currency),
+             theme = COALESCE($3, theme),
+             accent = COALESCE($4, accent),
+             festive = COALESCE($5, festive),
              updated_at = now()
-         WHERE id = $3
-         RETURNING id, name, email, currency, created_at`,
-        [name ?? null, currency ?? null, req.user.id]
+         WHERE id = $6
+         RETURNING id, name, email, currency, theme, accent, festive, created_at`,
+        [name ?? null, currency ?? null, theme ?? null, accent ?? null, festive ?? null, req.user.id]
     );
 
     res.json({ user: publicUser(rows[0]) });

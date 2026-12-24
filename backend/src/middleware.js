@@ -14,7 +14,7 @@ async function requireAuth(req, res, next) {
     }
 
     const { rows } = await db.query(
-        `SELECT id, name, email, password_hash, currency, token_version, created_at
+        `SELECT id, name, email, password_hash, currency, theme, accent, festive, token_version, created_at
          FROM users WHERE id = $1`,
         [session.sub]
     );

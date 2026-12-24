@@ -24,7 +24,12 @@ A full-stack expense tracker with user accounts.
   ("450 on dinner yesterday", English, Hindi or Hinglish), and the add form fills
   itself in, using Google's Gemini API. You always review before saving; photos and
   recordings aren't stored.
-- Settings: name, currency (saved to your account), change password, delete account
+- **Themes**: Light, Dark or Auto (follows the phone or computer), five accent
+  colours, saved to your account so they follow you to other devices
+- **Festive touches**: a greeting and small animated decoration on the Dashboard
+  for Diwali, Holi, Independence Day, Christmas and New Year, switched on by date
+  (can be turned off in Settings)
+- Settings: name, currency, appearance (saved to your account), change password, delete account
 - Works on phones (bottom navigation)
 
 ## Security
@@ -157,6 +162,13 @@ Without `GEMINI_API_KEY`, the Photo and Speak buttons are simply hidden (Speak i
 3. The AI result is kept in memory per user until their numbers change, and the AI is asked at most once every 10 minutes per user. Between rounds, cards whose numbers didn't change keep their AI wording. New users with too little data see a "warming up" card and no AI call is made.
 
 Insights work without `GEMINI_API_KEY` too, using the built-in wording.
+
+## Themes and festivals
+
+- All colours are CSS variables in `frontend/src/theme.css`. `<html data-theme="light|dark" data-accent="...">` picks the palette; lighter shades are mixed from the accent with `color-mix`, so a new accent needs only three colours.
+- The choice is saved on the user (`theme`, `accent`, `festive`, migration `003_appearance.sql`) and copied to `localStorage`; a tiny script in `index.html` applies it before the page draws, so there's no white flash in dark mode.
+- Festival dates live in `frontend/src/lib/festivals.js`. Christmas, New Year and Independence Day are fixed; **Diwali and Holi move every year, so add the next years' dates there** (currently up to Diwali 2028 and Holi 2027).
+- Preview any festival with `?festival=diwali` (or `holi`, `independence`, `christmas`, `newyear`) on the Dashboard URL.
 
 ## Project structure
 

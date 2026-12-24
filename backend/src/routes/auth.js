@@ -15,7 +15,7 @@ const router = express.Router();
 // long as a wrong password and attackers can't time which emails exist.
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", config.bcryptRounds);
 
-const USER_COLUMNS = "id, name, email, password_hash, currency, token_version, created_at";
+const USER_COLUMNS = "id, name, email, password_hash, currency, theme, accent, festive, token_version, created_at";
 
 function hashToken(token) {
     return crypto.createHash("sha256").update(token).digest("hex");

@@ -6,6 +6,8 @@ import { CategoryBreakdown, LastSevenDays, StatCard } from "../components/Widget
 import { TransactionList } from "../components/TransactionList";
 import { LoadStatus } from "../components/LoadStatus";
 import { InsightsPanel } from "../components/Insights";
+import { FestiveScene } from "../components/FestiveScene";
+import { currentFestival, festiveMessage } from "../lib/festivals";
 import { filterTransactions, greeting, monthKey, sumAmounts, todayISO } from "../lib/format";
 
 const RECENT_LIMIT = 8;
@@ -26,15 +28,19 @@ export function Dashboard() {
     const monthName = new Date().toLocaleDateString("en-IN", { month: "long" });
     const filtered = useMemo(() => filterTransactions(transactions, searchTerm), [transactions, searchTerm]);
     const firstName = user.name.split(" ")[0];
+    const today = todayISO();
+    const festival = user.festive !== false ? currentFestival(today) : null;
+    const festive = festival && festiveMessage(festival, firstName, today);
 
     return (
         <>
-            <section className="welcome">
-                <p className="eyebrow">FINANCIAL OVERVIEW</p>
-                <h1>
-                    {greeting()}, {firstName}.
-                </h1>
-                <p>Here's where your money is going.</p>
+            <section className={`welcome ${festival ? `festive festive-${festival.id}` : ""}`}>
+                <div className="welcome-text">
+                    <p className="eyebrow">{festival ? festival.name.toUpperCase() : "FINANCIAL OVERVIEW"}</p>
+                    <h1>{festive ? festive.title : `${greeting()}, ${firstName}.`}</h1>
+                    <p>{festive ? festive.line : "Here's where your money is going."}</p>
+                </div>
+                {festival && <FestiveScene festival={festival.id} />}
             </section>
 
             <LoadStatus>
