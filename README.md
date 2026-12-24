@@ -16,6 +16,10 @@ A full-stack expense tracker with user accounts.
 - Transactions page with All / Expenses / Income tabs
 - Calendar: month view with each day's spending (shaded) and income (green)
 - Analytics: income vs spending for the last 6 months, savings rate, categories
+- **Insights and money tips**: the Dashboard spots patterns in your own history
+  (spending pace, categories that jumped, weekend habits, monthly regulars coming
+  due, savings rate) and suggests general budgeting tips. Numbers are calculated by
+  the app; Gemini only rewrites the wording so it stays fresh.
 - **Fill in with AI**: photograph a bill (or payslip), or just say it
   ("450 on dinner yesterday", English, Hindi or Hinglish), and the add form fills
   itself in, using Google's Gemini API. You always review before saving; photos and
@@ -143,6 +147,16 @@ Photos and voice notes share the same daily limit (`SCANS_PER_DAY`).
 The free tier is sometimes briefly overloaded. The backend tries each model in `GEMINI_MODELS` in turn (default `gemini-3.5-flash-lite,gemini-3.1-flash-lite`: Google's low-cost Flash-Lite models, which read bills and voice notes accurately in testing at roughly a tenth of the cost of `gemini-4-hydrogen`), then the first one again, all within 22 seconds so it finishes before Netlify's proxy gives up. If they're all busy, the user is told to try again in a minute.
 
 Without `GEMINI_API_KEY`, the Photo and Speak buttons are simply hidden (Speak is also hidden in browsers that can't record). On Gemini's free tier, Google may use what you send to improve its products; see Google's Gemini API terms.
+
+## Insights
+
+`GET /api/insights?today=YYYY-MM-DD` (the browser's own date):
+
+1. `src/insights/facts.js` works out every insight with plain arithmetic from the last 13 months: spending pace against the same point in previous months, the category that changed most, weekends against weekdays, regular monthly payments (and one that's due soon), last month's savings rate, frequent places and small spends. Each comes with built-in wording.
+2. `src/insights/writer.js` asks Gemini to reword the cards and tips in a different "voice" each day. Any rewording that mentions a number the app didn't give it is thrown away, so figures are never made up. Tips are limited to general budgeting guidance (no specific investments).
+3. The AI result is kept in memory per user until their numbers change, and the AI is asked at most once every 10 minutes per user. Between rounds, cards whose numbers didn't change keep their AI wording. New users with too little data see a "warming up" card and no AI call is made.
+
+Insights work without `GEMINI_API_KEY` too, using the built-in wording.
 
 ## Project structure
 

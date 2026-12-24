@@ -139,10 +139,10 @@ const TRY_NEXT = new Set([404, 429, 500, 503, 504]);
 
 // The free tier is often briefly overloaded, so try each configured model in
 // turn, then the first one once more, all within one time budget.
-async function callWithFallback(body) {
-    const { models, totalTimeoutMs, retryDelayMs } = config.gemini;
+async function callWithFallback(body, { budgetMs = config.gemini.totalTimeoutMs } = {}) {
+    const { models, retryDelayMs } = config.gemini;
     const attempts = [...models, models[0]];
-    const deadline = Date.now() + totalTimeoutMs;
+    const deadline = Date.now() + budgetMs;
     let lastStatus = null;
 
     for (let i = 0; i < attempts.length; i++) {
@@ -213,4 +213,25 @@ async function readInput({ source, kind, data: fileData, mimeType, categories, t
     }
 }
 
-module.exports = { readInput, isEnabled, setTransport, GeminiError };
+// A text-only request that must come back as JSON in `schema`. Used for writing
+// insight cards. Throws (HttpError) when the AI is busy or the answer isn't JSON;
+// callers fall back to their own wording.
+async function generateJson({ prompt, schema, temperature = 0.9, budgetMs }) {
+    const data = await callWithFallback(
+        {
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature, responseMimeType: "application/json", responseSchema: schema },
+        },
+        { budgetMs }
+    );
+
+    const text = data?.candidates?.[0]?.content?.parts?.find((part) => typeof part.text === "string")?.text;
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        throw new HttpError(502, "The AI's answer couldn't be read.");
+    }
+}
+
+module.exports = { readInput, generateJson, isEnabled, setTransport, GeminiError };

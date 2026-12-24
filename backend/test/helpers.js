@@ -6,6 +6,10 @@ process.env.NODE_ENV = "test";
 process.env.DB_SSL = "false";
 process.env.APP_URL = "http://app.test";
 process.env.GEMINI_API_KEY = "test-key";
+// Safety net: never let tests fall back to the real database in backend/.env.
+// (dotenv doesn't overwrite a variable that's already set.) startTestApp()
+// replaces this with the throwaway test database before the app connects.
+process.env.DATABASE_URL = "postgresql://tests-must-not-use-a-real-database@127.0.0.1:9/none";
 
 async function startTestApp() {
     const { PGlite } = await import("@electric-sql/pglite");

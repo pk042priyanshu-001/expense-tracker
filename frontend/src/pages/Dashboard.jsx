@@ -5,6 +5,7 @@ import { useAuth, useMoney, useTransactions } from "../context/hooks";
 import { CategoryBreakdown, LastSevenDays, StatCard } from "../components/Widgets";
 import { TransactionList } from "../components/TransactionList";
 import { LoadStatus } from "../components/LoadStatus";
+import { InsightsPanel } from "../components/Insights";
 import { filterTransactions, greeting, monthKey, sumAmounts, todayISO } from "../lib/format";
 
 const RECENT_LIMIT = 8;
@@ -48,6 +49,8 @@ export function Dashboard() {
                         tag={monthName}
                     />
                 </section>
+
+                <InsightsPanel expenses={expenses} incomes={incomes} />
 
                 <section className="analytics-grid">
                     <div className="panel">
