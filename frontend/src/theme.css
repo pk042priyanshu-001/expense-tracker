@@ -1,0 +1,175 @@
+/*
+ * Colour roles for the whole app. Components use these names (var(--text),
+ * var(--accent) ...) instead of fixed colours, so a theme only has to change
+ * the values here.
+ *
+ *   <html data-theme="light|dark" data-accent="purple|blue|teal|pink|orange">
+ *
+ * Lighter and darker accent shades are mixed from the one accent colour, so
+ * every accent gets matching highlights, calendar shading and chart colours.
+ */
+
+:root {
+    color-scheme: light;
+
+    /* Page and surfaces */
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-muted: #f3f4f7;
+    --surface-hover: #f5f6f9;
+    --overlay: rgba(17, 24, 39, 0.5);
+    --shadow: rgba(23, 32, 51, 0.08);
+    --shadow-strong: rgba(0, 0, 0, 0.2);
+    --skeleton-1: #f3f2f8;
+    --skeleton-2: #faf9fd;
+
+    /* Lines */
+    --border: #e8eaf0;
+    --border-strong: #e1e4ea;
+    --divider: #eef0f3;
+    --track: #edf0f4;
+
+    /* Text */
+    --text: #172033;
+    --text-2: #343b4b;
+    --text-label: #4f5665;
+    --text-muted: #6e7584;
+    --text-faint: #8a92a3;
+    --text-fainter: #9aa1af;
+
+    /* Sidebar, mobile bar and toasts stay dark in both themes */
+    --sidebar-bg: #111827;
+    --sidebar-hover: #1f2937;
+    --sidebar-border: #293243;
+    --sidebar-text: #9ca3af;
+    --sidebar-tip-text: #aeb6c5;
+
+    /* Accent: set per accent below */
+    --accent: #6d4aff;
+    --accent-bright: #7c5cff;
+    --accent-hover: #5d3cf0;
+
+    /* Status colours */
+    --green: #15966b;
+    --green-hover: #10805b;
+    --green-text: #0f8a5f;
+    --green-chart: #34c38f;
+    --red: #e24b4b;
+    --red-hover: #c93a3a;
+    --red-text: #c93a3a;
+    --amber-text: #c27803;
+
+    /* Mixed from the values above: no need to set these per theme */
+    --accent-text: var(--accent);
+    --accent-soft: color-mix(in srgb, var(--accent-bright) 13%, var(--surface));
+    --accent-softer: color-mix(in srgb, var(--accent-bright) 7%, var(--surface));
+    --accent-softest: color-mix(in srgb, var(--accent-bright) 3%, var(--surface));
+    --accent-border: color-mix(in srgb, var(--accent-bright) 40%, var(--surface));
+    --accent-light: color-mix(in srgb, var(--accent-bright) 70%, var(--surface));
+    --accent-ink: color-mix(in srgb, var(--accent) 55%, var(--text));
+    --accent-ring: color-mix(in srgb, var(--accent-bright) 15%, transparent);
+    --accent-glow: color-mix(in srgb, var(--accent) 18%, transparent);
+    --heat-1: color-mix(in srgb, var(--accent-bright) 7%, var(--surface));
+    --heat-2: color-mix(in srgb, var(--accent-bright) 16%, var(--surface));
+    --heat-3: color-mix(in srgb, var(--accent-bright) 28%, var(--surface));
+    --heat-4: color-mix(in srgb, var(--accent-bright) 42%, var(--surface));
+    --hero-bg: color-mix(in srgb, var(--accent) 20%, #0b0c14);
+    --hero-muted: color-mix(in srgb, var(--accent-bright) 25%, #c4c4cf);
+    --sidebar-active-bg: color-mix(in srgb, var(--accent) 24%, var(--sidebar-bg));
+    --sidebar-active-text: color-mix(in srgb, var(--accent-bright) 55%, #ffffff);
+
+    --green-soft: color-mix(in srgb, var(--green) 12%, var(--surface));
+    --green-softer: color-mix(in srgb, var(--green) 6%, var(--surface));
+    --green-border: color-mix(in srgb, var(--green) 32%, var(--surface));
+    --red-soft: color-mix(in srgb, var(--red) 10%, var(--surface));
+    --red-softer: color-mix(in srgb, var(--red) 5%, var(--surface));
+    --red-border: color-mix(in srgb, var(--red) 28%, var(--surface));
+    --amber-soft: color-mix(in srgb, var(--amber-text) 14%, var(--surface));
+    --amber-softer: color-mix(in srgb, var(--amber-text) 5%, var(--surface));
+    --amber-border: color-mix(in srgb, var(--amber-text) 25%, var(--surface));
+}
+
+/* ---------- Accent colours ---------- */
+
+:root[data-accent="blue"] {
+    --accent: #2563eb;
+    --accent-bright: #3b82f6;
+    --accent-hover: #1d4ed8;
+}
+
+:root[data-accent="teal"] {
+    --accent: #0d8a8a;
+    --accent-bright: #14a3a3;
+    --accent-hover: #0b7373;
+}
+
+:root[data-accent="pink"] {
+    --accent: #d6336c;
+    --accent-bright: #e64980;
+    --accent-hover: #b82a5c;
+}
+
+:root[data-accent="orange"] {
+    --accent: #e8590c;
+    --accent-bright: #f76707;
+    --accent-hover: #c94c0a;
+}
+
+/* ---------- Dark theme ---------- */
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #0e1016;
+    --surface: #171a23;
+    --surface-muted: #20242f;
+    --surface-hover: #242936;
+    --overlay: rgba(0, 0, 0, 0.6);
+    --shadow: rgba(0, 0, 0, 0.35);
+    --shadow-strong: rgba(0, 0, 0, 0.55);
+    --skeleton-1: #1d212b;
+    --skeleton-2: #252a36;
+
+    --border: #262b37;
+    --border-strong: #303645;
+    --divider: #222631;
+    --track: #262b37;
+
+    --text: #e9ebf1;
+    --text-2: #d1d5de;
+    --text-label: #b5bbc7;
+    --text-muted: #9ba2b1;
+    --text-faint: #828a9a;
+    --text-fainter: #6f7787;
+
+    --sidebar-bg: #0a0c11;
+    --sidebar-hover: #171a23;
+    --sidebar-border: #1f2430;
+
+    --green-text: #3fd19c;
+    --green-chart: #34c38f;
+    --red-text: #f47272;
+    --amber-text: #f2a93b;
+
+    /* Accent text needs to be lighter to stay readable on dark cards */
+    --accent-text: color-mix(in srgb, var(--accent-bright) 65%, #ffffff);
+    --accent-ink: color-mix(in srgb, var(--accent-bright) 45%, #ffffff);
+    --accent-soft: color-mix(in srgb, var(--accent-bright) 22%, var(--surface));
+    --accent-softer: color-mix(in srgb, var(--accent-bright) 12%, var(--surface));
+    --accent-softest: color-mix(in srgb, var(--accent-bright) 6%, var(--surface));
+    --accent-border: color-mix(in srgb, var(--accent-bright) 45%, var(--surface));
+    --heat-1: color-mix(in srgb, var(--accent-bright) 14%, var(--surface));
+    --heat-2: color-mix(in srgb, var(--accent-bright) 26%, var(--surface));
+    --heat-3: color-mix(in srgb, var(--accent-bright) 40%, var(--surface));
+    --heat-4: color-mix(in srgb, var(--accent-bright) 56%, var(--surface));
+    --hero-bg: color-mix(in srgb, var(--accent) 30%, #0a0c11);
+    --green-soft: color-mix(in srgb, var(--green) 20%, var(--surface));
+    --green-softer: color-mix(in srgb, var(--green) 10%, var(--surface));
+    --green-border: color-mix(in srgb, var(--green) 40%, var(--surface));
+    --red-soft: color-mix(in srgb, var(--red) 18%, var(--surface));
+    --red-softer: color-mix(in srgb, var(--red) 9%, var(--surface));
+    --red-border: color-mix(in srgb, var(--red) 40%, var(--surface));
+    --amber-soft: color-mix(in srgb, var(--amber-text) 18%, var(--surface));
+    --amber-softer: color-mix(in srgb, var(--amber-text) 7%, var(--surface));
+    --amber-border: color-mix(in srgb, var(--amber-text) 30%, var(--surface));
+}

@@ -6,6 +6,8 @@ const { HttpError } = require("./errors");
 const CATEGORIES = ["Food", "Travel", "Shopping", "Entertainment", "Bills", "Other"];
 const INCOME_SOURCES = ["Salary", "Freelance", "Business", "Investments", "Gift", "Refund", "Other"];
 const CURRENCIES = ["INR", "USD", "EUR"];
+const THEMES = ["system", "light", "dark"];
+const ACCENTS = ["purple", "blue", "teal", "pink", "orange"];
 
 const email = z
     .string()
@@ -72,8 +74,11 @@ const schemas = {
         .object({
             name: name.optional(),
             currency: z.enum(CURRENCIES, "Unsupported currency").optional(),
+            theme: z.enum(THEMES, "Unsupported theme").optional(),
+            accent: z.enum(ACCENTS, "Unsupported accent colour").optional(),
+            festive: z.boolean("Festive must be true or false").optional(),
         })
-        .refine((data) => data.name !== undefined || data.currency !== undefined, "Nothing to update"),
+        .refine((data) => Object.values(data).some((value) => value !== undefined), "Nothing to update"),
 
     changePassword: z.object({
         currentPassword: z.string().min(1, "Current password is required").max(200),
@@ -151,4 +156,4 @@ function validate(schema, data) {
     return result.data;
 }
 
-module.exports = { schemas, validate, CATEGORIES, INCOME_SOURCES, CURRENCIES };
+module.exports = { schemas, validate, CATEGORIES, INCOME_SOURCES, CURRENCIES, THEMES, ACCENTS };

@@ -4,6 +4,7 @@ import { TransactionsProvider } from "./context/TransactionsProvider";
 import { ToastProvider } from "./context/ToastProvider";
 import { useAuth } from "./context/hooks";
 import { AppLayout } from "./components/AppLayout";
+import { AppearanceSync } from "./components/AppearanceSync";
 import { FullPageLoader, OfflineScreen } from "./components/FullPageStatus";
 import { Dashboard } from "./pages/Dashboard";
 import { Transactions } from "./pages/Transactions";
@@ -72,6 +73,7 @@ export default function App() {
         <BrowserRouter>
             <ToastProvider>
                 <AuthProvider>
+                    <AppearanceSync />
                     <AppRoutes />
                 </AuthProvider>
             </ToastProvider>
