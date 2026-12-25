@@ -14,15 +14,17 @@ import { Calendar } from "./pages/Calendar";
 import { Settings } from "./pages/Settings";
 import { Ask } from "./pages/Ask";
 import { ForgotPassword, Login, ResetPassword, Signup } from "./pages/AuthPages";
+import { Landing } from "./pages/Landing";
 import "./App.css";
 
-// Signed-out visitors are sent to /login (and brought back afterwards).
+// Signed-out visitors see the landing page at "/", and are sent to /login
+// (and brought back afterwards) from anywhere else.
 function RequireAuth({ children }) {
     const { user } = useAuth();
     const location = useLocation();
 
     if (!user) {
-        return <Navigate to="/login" replace state={{ from: location }} />;
+        return location.pathname === "/" ? <Landing /> : <Navigate to="/login" replace state={{ from: location }} />;
     }
 
     return children;
