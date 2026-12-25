@@ -4,7 +4,8 @@ import { useMoney } from "../context/hooks";
 // Colours for the parts of a donut, always used in this order. Checked for
 // colour-blind separation; values are always written out too, so colour is
 // never the only way to tell the parts apart.
-const SERIES = ["#7c5cff", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#2a78d6"];
+// Defined in App.css so they follow the theme and accent colour.
+const SERIES = [1, 2, 3, 4, 5, 6].map((n) => `var(--series-${n})`);
 
 function percent(value, total) {
     return total > 0 ? Math.round((value / total) * 100) : 0;
@@ -33,10 +34,9 @@ function Donut({ points, money }) {
                         cy="100"
                         r={radius}
                         className={`donut-segment ${active !== null && active !== index ? "faded" : ""}`}
-                        stroke={SERIES[index]}
                         strokeDasharray={`${Math.max(lengths[index] - gap, 0.5)} ${circumference}`}
                         strokeDashoffset={-starts[index]}
-                        style={{ "--i": index }}
+                        style={{ "--i": index, stroke: SERIES[index] }}
                         onPointerEnter={() => setActive(index)}
                         onPointerLeave={() => setActive(null)}
                     />
@@ -132,8 +132,8 @@ function Line({ points, money }) {
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                     <defs>
                         <linearGradient id="line-area" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#7c5cff" stopOpacity="0.18" />
-                            <stop offset="100%" stopColor="#7c5cff" stopOpacity="0" />
+                            <stop offset="0%" style={{ stopColor: "var(--accent-bright)" }} stopOpacity="0.18" />
+                            <stop offset="100%" style={{ stopColor: "var(--accent-bright)" }} stopOpacity="0" />
                         </linearGradient>
                     </defs>
                     <line x1="0" x2="100" y1="0" y2="0" className="line-grid" />

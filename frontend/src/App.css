@@ -2229,9 +2229,9 @@ button:focus-visible {
 }
 
 .chip {
-    border: 1px solid #e1e4ea;
-    background: white;
-    color: #4f5665;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-label);
     border-radius: 999px;
     padding: 8px 13px;
     font-size: 13px;
@@ -2241,9 +2241,9 @@ button:focus-visible {
 }
 
 .chip:not(:disabled):hover {
-    border-color: #c9bdff;
-    background: #f6f3ff;
-    color: #5d3cf0;
+    border-color: var(--accent-border);
+    background: var(--accent-softer);
+    color: var(--accent-text);
 }
 
 .chip:disabled {
@@ -2256,7 +2256,7 @@ button:focus-visible {
     align-items: center;
     gap: 10px;
     margin: 0;
-    color: #6d4aff;
+    color: var(--accent-text);
     font-size: 14px;
     font-weight: 600;
 }
@@ -2270,7 +2270,7 @@ button:focus-visible {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #7c5cff;
+    background: var(--accent-bright);
     animation: dot-pulse 1.2s ease-in-out infinite;
 }
 
@@ -2306,7 +2306,7 @@ button:focus-visible {
     display: block;
     height: 64px;
     border-radius: 12px;
-    background: linear-gradient(90deg, #f1f2f6 0%, #f7f5ff 40%, #f1f2f6 80%);
+    background: linear-gradient(90deg, var(--skeleton-1) 0%, var(--skeleton-2) 40%, var(--skeleton-1) 80%);
     background-size: 200% 100%;
     animation: shimmer 1.4s linear infinite;
 }
@@ -2324,16 +2324,16 @@ button:focus-visible {
     gap: 8px;
     padding: 9px 10px 9px 14px;
     border-radius: 9px;
-    border: 1px solid #d9cfff;
-    background: linear-gradient(135deg, #f7f4ff, #efeaff);
-    color: #5d3cf0;
+    border: 1px solid var(--accent-border);
+    background: linear-gradient(135deg, var(--accent-softest), var(--accent-soft));
+    color: var(--accent-text);
     font-weight: 700;
     transition: 0.2s ease;
 }
 
 .magic-button:hover {
-    border-color: #b9a6ff;
-    box-shadow: 0 6px 18px rgba(109, 74, 255, 0.16);
+    border-color: var(--accent-light);
+    box-shadow: 0 6px 18px var(--accent-glow);
     transform: translateY(-1px);
 }
 
@@ -2341,9 +2341,9 @@ button:focus-visible {
     font: inherit;
     font-size: 11px;
     font-weight: 700;
-    color: #7c5cff;
-    background: white;
-    border: 1px solid #e3dbff;
+    color: var(--accent-text);
+    background: var(--surface);
+    border: 1px solid var(--accent-border);
     border-radius: 6px;
     padding: 2px 6px;
 }
@@ -2365,7 +2365,7 @@ button:focus-visible {
 }
 
 .magic-dialog::backdrop {
-    background: rgba(17, 24, 39, 0.5);
+    background: var(--overlay);
     backdrop-filter: blur(5px);
 }
 
@@ -2384,18 +2384,18 @@ button:focus-visible {
     position: relative;
     max-height: calc(100dvh - 48px);
     overflow-y: auto;
-    background: white;
+    background: var(--surface);
     border-radius: 18px;
     padding: 25px;
-    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 25px 80px var(--shadow-strong);
     outline: 2px dashed transparent;
     outline-offset: -10px;
     transition: outline-color 0.15s ease;
 }
 
 .magic-panel.dragging {
-    outline-color: #7c5cff;
-    background: #faf8ff;
+    outline-color: var(--accent-bright);
+    background: var(--accent-softest);
 }
 
 .magic-write {
@@ -2407,19 +2407,20 @@ button:focus-visible {
 .magic-input {
     width: 100%;
     resize: none;
-    border: 1px solid #e1e4ea;
+    border: 1px solid var(--border-strong);
     border-radius: 12px;
     padding: 14px 15px;
     font: inherit;
     font-size: 17px;
     line-height: 1.5;
-    color: #172033;
+    color: var(--text);
+    background: var(--surface);
     outline: none;
 }
 
 .magic-input:focus {
-    border-color: #7c5cff;
-    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.12);
+    border-color: var(--accent-bright);
+    box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .magic-examples {
@@ -2446,7 +2447,7 @@ button:focus-visible {
 
 .magic-foot {
     margin: 0;
-    color: #8a92a3;
+    color: var(--text-faint);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -2461,10 +2462,10 @@ button:focus-visible {
 .magic-quote {
     margin: 0;
     padding: 12px 15px;
-    border-left: 3px solid #7c5cff;
-    background: #f7f5ff;
+    border-left: 3px solid var(--accent-bright);
+    background: var(--accent-softer);
     border-radius: 0 10px 10px 0;
-    color: #4f5665;
+    color: var(--text-label);
     font-size: 15px;
     line-height: 1.5;
     white-space: pre-wrap;
@@ -2477,7 +2478,7 @@ button:focus-visible {
     max-height: 300px;
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(23, 32, 51, 0.15);
+    box-shadow: 0 10px 30px var(--shadow-strong);
 }
 
 .receipt-scan img {
@@ -2494,7 +2495,7 @@ button:focus-visible {
     right: 0;
     top: 0;
     height: 46px;
-    background: linear-gradient(180deg, rgba(124, 92, 255, 0) 0%, rgba(124, 92, 255, 0.35) 85%, #7c5cff 100%);
+    background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--accent-bright) 35%, transparent) 85%, var(--accent-bright) 100%);
     animation: scan 1.8s ease-in-out infinite alternate;
 }
 
@@ -2518,8 +2519,8 @@ button:focus-visible {
 }
 
 .draft-card {
-    border: 1px solid #e6e9ef;
-    border-left: 4px solid #7c5cff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent-bright);
     border-radius: 12px;
     padding: 14px;
     animation: draft-in 0.3s ease-out both;
@@ -2527,7 +2528,7 @@ button:focus-visible {
 }
 
 .draft-card.income {
-    border-left-color: #15966b;
+    border-left-color: var(--green);
 }
 
 @keyframes draft-in {
@@ -2545,15 +2546,15 @@ button:focus-visible {
 }
 
 .draft-top .icon-button:hover {
-    background: #fff0f0;
-    color: #c93a3a;
+    background: var(--red-soft);
+    color: var(--red-text);
 }
 
 .draft-kind {
     display: inline-flex;
     gap: 3px;
     padding: 3px;
-    background: #f3f4f7;
+    background: var(--surface-muted);
     border-radius: 9px;
 }
 
@@ -2564,20 +2565,20 @@ button:focus-visible {
     border-radius: 7px;
     font-size: 12px;
     font-weight: 700;
-    color: #6e7584;
+    color: var(--text-muted);
 }
 
 .draft-kind button.active {
-    background: white;
-    box-shadow: 0 1px 4px rgba(23, 32, 51, 0.1);
+    background: var(--surface);
+    box-shadow: 0 1px 4px var(--shadow);
 }
 
 .draft-kind button.active.expense {
-    color: #6d4aff;
+    color: var(--accent-text);
 }
 
 .draft-kind button.active.income {
-    color: #15966b;
+    color: var(--green-text);
 }
 
 .draft-fields {
@@ -2590,7 +2591,7 @@ button:focus-visible {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    color: #4f5665;
+    color: var(--text-label);
     font-size: 12px;
     font-weight: 600;
 }
@@ -2602,12 +2603,12 @@ button:focus-visible {
 .draft-fields input,
 .draft-fields select {
     width: 100%;
-    border: 1px solid #e1e4ea;
+    border: 1px solid var(--border-strong);
     border-radius: 9px;
     padding: 10px 11px;
     outline: none;
-    color: #172033;
-    background: white;
+    color: var(--text);
+    background: var(--surface);
     font-size: 14px;
 }
 
@@ -2617,8 +2618,8 @@ button:focus-visible {
 
 .draft-fields input:focus,
 .draft-fields select:focus {
-    border-color: #7c5cff;
-    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.1);
+    border-color: var(--accent-bright);
+    box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .draft-card .form-error {
@@ -2631,8 +2632,8 @@ button:focus-visible {
 
 .magic-panel > form > .notice {
     margin-bottom: 12px;
-    background: #fff8e6;
-    color: #8a5a00;
+    background: var(--amber-soft);
+    color: var(--amber-text);
 }
 
 /* AI: ASK PAGE */
@@ -2674,15 +2675,15 @@ button:focus-visible {
     place-items: center;
     margin-bottom: 20px;
     color: white;
-    background: linear-gradient(135deg, #8b6dff, #5d3cf0 55%, #2a78d6);
-    box-shadow: 0 16px 40px rgba(109, 74, 255, 0.35);
+    background: linear-gradient(135deg, var(--accent-light), var(--accent-hover) 55%, color-mix(in srgb, var(--accent) 55%, #2a78d6));
+    box-shadow: 0 16px 40px color-mix(in srgb, var(--accent) 35%, transparent);
     animation: orb-float 4s ease-in-out infinite;
 }
 
 @keyframes orb-float {
     50% {
         transform: translateY(-6px) rotate(4deg);
-        box-shadow: 0 22px 48px rgba(109, 74, 255, 0.28);
+        box-shadow: 0 22px 48px color-mix(in srgb, var(--accent) 28%, transparent);
     }
 }
 
@@ -2724,7 +2725,7 @@ button:focus-visible {
     margin: 0;
     padding: 11px 16px;
     border-radius: 16px 16px 4px 16px;
-    background: #6d4aff;
+    background: var(--accent);
     color: white;
     font-size: 15px;
     line-height: 1.5;
@@ -2734,11 +2735,11 @@ button:focus-visible {
 
 .ai-message {
     align-self: stretch;
-    background: white;
-    border: 1px solid #e9ebf0;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 4px 16px 16px 16px;
     padding: 18px 20px;
-    box-shadow: 0 4px 18px rgba(23, 32, 51, 0.04);
+    box-shadow: 0 4px 18px var(--shadow);
     animation: draft-in 0.25s ease-out both;
 }
 
@@ -2747,7 +2748,7 @@ button:focus-visible {
     align-items: center;
     gap: 6px;
     margin: 0 0 10px;
-    color: #7c5cff;
+    color: var(--accent-text);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -2756,7 +2757,7 @@ button:focus-visible {
 
 .answer-text {
     margin: 0;
-    color: #172033;
+    color: var(--text);
     font-size: 16px;
     line-height: 1.6;
 }
@@ -2767,7 +2768,7 @@ button:focus-visible {
     height: 1.05em;
     margin-left: 2px;
     vertical-align: -0.15em;
-    background: #7c5cff;
+    background: var(--accent-bright);
     animation: blink 0.9s step-end infinite;
 }
 
@@ -2786,7 +2787,7 @@ button:focus-visible {
 
 .answer-error p {
     margin: 0;
-    color: #c93a3a;
+    color: var(--red-text);
 }
 
 .lookups {
@@ -2796,8 +2797,8 @@ button:focus-visible {
     gap: 6px;
     margin-top: 16px;
     padding-top: 14px;
-    border-top: 1px solid #f0f1f5;
-    color: #8a92a3;
+    border-top: 1px solid var(--divider);
+    color: var(--text-faint);
     font-size: 12px;
 }
 
@@ -2807,8 +2808,8 @@ button:focus-visible {
     gap: 5px;
     padding: 4px 9px;
     border-radius: 999px;
-    background: #f5f6f9;
-    color: #4f5665;
+    background: var(--surface-muted);
+    color: var(--text-label);
 }
 
 /* Scrolling to the end stops short of the question box that sits on top. */
@@ -2821,7 +2822,7 @@ button:focus-visible {
     position: sticky;
     bottom: 0;
     padding: 12px 0 16px;
-    background: linear-gradient(180deg, rgba(245, 247, 251, 0) 0%, #f5f7fb 22%);
+    background: linear-gradient(180deg, transparent 0%, var(--bg) 22%);
 }
 
 .ask-composer {
@@ -2829,15 +2830,15 @@ button:focus-visible {
     align-items: flex-end;
     gap: 10px;
     padding: 8px 8px 8px 16px;
-    background: white;
-    border: 1px solid #e1e4ea;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
     border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(23, 32, 51, 0.08);
+    box-shadow: 0 10px 30px var(--shadow);
 }
 
 .ask-composer:focus-within {
-    border-color: #7c5cff;
-    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.12), 0 10px 30px rgba(23, 32, 51, 0.08);
+    border-color: var(--accent-bright);
+    box-shadow: 0 0 0 3px var(--accent-ring), 0 10px 30px var(--shadow);
 }
 
 .ask-composer textarea {
@@ -2849,7 +2850,7 @@ button:focus-visible {
     font-size: 16px;
     line-height: 1.5;
     padding: 9px 0;
-    color: #172033;
+    color: var(--text);
     background: transparent;
     max-height: 140px;
     field-sizing: content;
@@ -2861,7 +2862,7 @@ button:focus-visible {
     flex-shrink: 0;
     border: none;
     border-radius: 12px;
-    background: #6d4aff;
+    background: var(--accent);
     color: white;
     display: grid;
     place-items: center;
@@ -2869,31 +2870,31 @@ button:focus-visible {
 }
 
 .send-button:not(:disabled):hover {
-    background: #5d3cf0;
+    background: var(--accent-hover);
 }
 
 .send-button:disabled {
-    background: #d9d3f5;
+    background: var(--accent-soft);
     cursor: not-allowed;
 }
 
 .ask-foot {
     margin: 10px 0 0;
     text-align: center;
-    color: #8a92a3;
+    color: var(--text-faint);
     font-size: 12px;
 }
 
 .ask-off {
     text-align: center;
     padding: 50px 30px;
-    color: #7c5cff;
+    color: var(--accent-text);
 }
 
 .ask-off h2 {
     margin: 12px 0 6px;
     font-family: "Manrope", sans-serif;
-    color: #172033;
+    color: var(--text);
 }
 
 /* AI: ANSWER CHARTS */
@@ -2907,7 +2908,7 @@ button:focus-visible {
     font-family: "Manrope", sans-serif;
     font-size: 14px;
     font-weight: 700;
-    color: #172033;
+    color: var(--text);
 }
 
 .donut-chart {
@@ -2931,7 +2932,7 @@ button:focus-visible {
 
 .donut-track {
     fill: none;
-    stroke: #f1f2f6;
+    stroke: var(--track);
     stroke-width: 24;
 }
 
@@ -2957,12 +2958,12 @@ button:focus-visible {
     font-family: "Manrope", sans-serif;
     font-size: 19px;
     font-weight: 800;
-    fill: #172033;
+    fill: var(--text);
 }
 
 .donut-caption {
     font-size: 11px;
-    fill: #8a92a3;
+    fill: var(--text-faint);
 }
 
 .chart-key {
@@ -2985,7 +2986,7 @@ button:focus-visible {
 }
 
 .chart-key li.active {
-    background: #f5f6f9;
+    background: var(--surface-hover);
 }
 
 .key-swatch {
@@ -2995,19 +2996,19 @@ button:focus-visible {
 }
 
 .key-label {
-    color: #4f5665;
+    color: var(--text-label);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .key-value {
-    color: #172033;
+    color: var(--text);
     font-weight: 700;
 }
 
 .key-percent {
-    color: #8a92a3;
+    color: var(--text-faint);
     text-align: right;
 }
 
@@ -3029,7 +3030,7 @@ button:focus-visible {
 }
 
 .bar-label {
-    color: #4f5665;
+    color: var(--text-label);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -3038,7 +3039,7 @@ button:focus-visible {
 .bar-track {
     height: 14px;
     border-radius: 0 4px 4px 0;
-    background: #f5f6f9;
+    background: var(--track);
 }
 
 .bar-fill {
@@ -3046,7 +3047,7 @@ button:focus-visible {
     height: 100%;
     min-width: 3px;
     border-radius: 0 4px 4px 0;
-    background: #7c5cff;
+    background: var(--accent-bright);
     transform-origin: left;
     animation: bar-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     animation-delay: calc(var(--i) * 50ms);
@@ -3059,7 +3060,7 @@ button:focus-visible {
 }
 
 .bar-value {
-    color: #172033;
+    color: var(--text);
     font-weight: 700;
     white-space: nowrap;
 }
@@ -3078,7 +3079,7 @@ button:focus-visible {
 }
 
 .line-plot:focus-visible {
-    outline: 2px solid #7c5cff;
+    outline: 2px solid var(--accent-bright);
     outline-offset: 6px;
 }
 
@@ -3091,19 +3092,19 @@ button:focus-visible {
 }
 
 .line-grid {
-    stroke: #eef0f3;
+    stroke: var(--divider);
     stroke-dasharray: 3 3;
     vector-effect: non-scaling-stroke;
 }
 
 .line-baseline {
-    stroke: #d5d9e1;
+    stroke: var(--border-strong);
     vector-effect: non-scaling-stroke;
 }
 
 .line-path {
     fill: none;
-    stroke: #7c5cff;
+    stroke: var(--accent-bright);
     stroke-width: 2.5;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -3111,7 +3112,7 @@ button:focus-visible {
 }
 
 .line-crosshair {
-    stroke: #b9a6ff;
+    stroke: var(--accent-light);
     vector-effect: non-scaling-stroke;
 }
 
@@ -3119,7 +3120,7 @@ button:focus-visible {
     position: absolute;
     top: -20px;
     left: 0;
-    color: #8a92a3;
+    color: var(--text-faint);
     font-size: 11px;
 }
 
@@ -3129,15 +3130,15 @@ button:focus-visible {
     height: 9px;
     margin: -4.5px 0 0 -4.5px;
     border-radius: 50%;
-    background: white;
-    border: 2px solid #7c5cff;
+    background: var(--surface);
+    border: 2px solid var(--accent-bright);
     pointer-events: none;
     transition: transform 0.12s ease;
 }
 
 .line-dot.active {
     transform: scale(1.5);
-    background: #7c5cff;
+    background: var(--accent-bright);
 }
 
 .chart-tooltip {
@@ -3148,8 +3149,8 @@ button:focus-visible {
     gap: 2px;
     padding: 8px 11px;
     border-radius: 9px;
-    background: #111827;
-    color: white;
+    background: var(--text);
+    color: var(--surface);
     font-size: 12px;
     white-space: nowrap;
     pointer-events: none;
@@ -3161,7 +3162,7 @@ button:focus-visible {
 }
 
 .chart-tooltip span {
-    color: #c3c8d4;
+    color: color-mix(in srgb, var(--surface) 72%, var(--text));
 }
 
 .line-labels {
@@ -3174,7 +3175,7 @@ button:focus-visible {
     position: absolute;
     top: 0;
     transform: translateX(-50%);
-    color: #8a92a3;
+    color: var(--text-faint);
     font-size: 11px;
     white-space: nowrap;
 }
@@ -3201,12 +3202,12 @@ button:focus-visible {
         display: grid;
         width: 42px;
         height: 42px;
-        color: #6e7584;
+        color: var(--text-muted);
     }
 
     .phone-settings:hover {
-        background: #eef0f3;
-        color: #172033;
+        background: var(--surface-hover);
+        color: var(--text);
     }
 
     .draft-fields {
@@ -3285,4 +3286,40 @@ button:focus-visible {
         top: auto;
         bottom: 0;
     }
+}
+
+/* AI: CHART COLOURS
+ * Answer charts start with the accent colour, then fixed hues checked for
+ * colour-blind separation (light and dark steps). Whichever fixed hue looks
+ * like the chosen accent is swapped for purple, so the six stay distinct. */
+
+:root {
+    --series-1: var(--accent-bright);
+    --series-2: #eb6834;
+    --series-3: #1baf7a;
+    --series-4: #eda100;
+    --series-5: #e87ba4;
+    --series-6: #2a78d6;
+}
+
+:root[data-theme="dark"] {
+    --series-2: #d95b27;
+    --series-4: #c48700;
+    --series-5: #d4689a;
+}
+
+:root[data-accent="orange"] {
+    --series-2: #7c5cff;
+}
+
+:root[data-accent="teal"] {
+    --series-3: #7c5cff;
+}
+
+:root[data-accent="pink"] {
+    --series-5: #7c5cff;
+}
+
+:root[data-accent="blue"] {
+    --series-6: #7c5cff;
 }
