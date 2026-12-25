@@ -25,6 +25,7 @@ import {
     Utensils,
 } from "lucide-react";
 import { ACCENTS, applyAppearance, rememberAppearance, resolveTheme, savedAppearance } from "../lib/appearance";
+import { WhatsAppShareLink } from "../components/ShareWhatsApp";
 import "../marketing.css";
 
 const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -668,6 +669,7 @@ export function Landing() {
                             Sign in
                         </Link>
                     </div>
+                    <WhatsAppShareLink className="lp-cta-share">Know someone who needs this? Share it on WhatsApp</WhatsAppShareLink>
                 </Reveal>
             </main>
 
@@ -678,6 +680,7 @@ export function Landing() {
                 </span>
                 <span>Made in India for people who'd rather not do maths.</span>
                 <nav aria-label="Account">
+                    <WhatsAppShareLink iconSize={15}>Share</WhatsAppShareLink>
                     <Link to="/login">Sign in</Link>
                     <Link to="/signup">Create account</Link>
                 </nav>

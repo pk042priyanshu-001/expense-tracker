@@ -15,6 +15,7 @@ import {
 import { useAi, useAuth, useToast, useTransactions } from "../context/hooks";
 import { TransactionFormModal } from "./TransactionFormModal";
 import { MagicAdd } from "./MagicAdd";
+import { WhatsAppShareLink } from "./ShareWhatsApp";
 
 // `ai`: shown only when AI is switched on. `phone: false`: left out of the
 // phone tab bar when AI is on, to keep it at five tabs (a gear icon in the
@@ -126,6 +127,14 @@ export function AppLayout() {
                 </nav>
 
                 <div className="sidebar-bottom">
+                    <div className="sidebar-tip share-tip">
+                        <div>
+                            <strong>Enjoying Expensely?</strong>
+                            <p>Send it to a friend who's always asking where their money went.</p>
+                            <WhatsAppShareLink className="share-tip-link" iconSize={15} />
+                        </div>
+                    </div>
+
                     <div className="user-card">
                         <div className="avatar" aria-hidden="true">
                             {firstLetter}
