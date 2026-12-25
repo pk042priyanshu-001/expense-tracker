@@ -56,6 +56,7 @@ function createApp() {
     app.use("/api/incomes", incomesRouter);
     app.use("/api/scan", require("./routes/scan"));
     app.use("/api/insights", require("./routes/insights"));
+    app.use("/api/ai", require("./routes/ai"));
 
     app.use(notFound);
     app.use(errorHandler);

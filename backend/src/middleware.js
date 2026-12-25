@@ -67,6 +67,18 @@ const rateLimits = {
         keyGenerator: (req) => `user-${req.user.id}`,
         message: { error: `You've used all ${config.gemini.scansPerDay} AI entries for today (photos and voice). Try again tomorrow.` },
     }),
+    // Quick add and Ask AI share their own daily allowance. Requests that fail
+    // (bad input, AI busy) aren't counted.
+    ai: rateLimit({
+        windowMs: 24 * 60 * 60 * 1000,
+        limit: config.gemini.aiPerDay,
+        standardHeaders: "draft-8",
+        legacyHeaders: false,
+        skipFailedRequests: true,
+        skip: () => config.isTest,
+        keyGenerator: (req) => `user-${req.user.id}`,
+        message: { error: `You've used all ${config.gemini.aiPerDay} AI requests for today. Try again tomorrow.` },
+    }),
     api: limiter({ minutes: 15, limit: 600, message: "Too many requests. Please slow down." }),
     login: limiter({
         minutes: 15,

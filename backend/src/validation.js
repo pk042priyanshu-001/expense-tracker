@@ -120,6 +120,22 @@ const schemas = {
         today: expenseDate,
     }),
 
+    // Quick add: a typed note such as "dinner 450 yesterday, auto 80".
+    aiText: z.object({
+        text: z.string().trim().min(1, "Type what you spent or received").max(500, "Keep it under 500 characters"),
+        today: expenseDate,
+    }),
+
+    // Ask AI. history = earlier questions and answers, so "and last month?" works.
+    aiAsk: z.object({
+        question: z.string().trim().min(1, "Ask a question").max(500, "Keep your question under 500 characters"),
+        today: expenseDate,
+        history: z
+            .array(z.object({ question: z.string().max(500), answer: z.string().max(2000) }))
+            .max(6)
+            .default([]),
+    }),
+
     // GET /api/insights?today=YYYY-MM-DD: the user's own date, from the browser.
     insights: z.object({ today: expenseDate }),
 
