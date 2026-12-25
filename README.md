@@ -206,5 +206,6 @@ frontend/src/
   api.js                    fetch wrapper (cookies, errors)
   context/                  auth, expenses, toast state
   components/               layout, lists, forms, widgets
-  pages/                    dashboard, transactions, calendar, analytics, ask, settings, auth pages
+  pages/                    landing, dashboard, transactions, calendar, analytics, ask, settings, auth pages
+  marketing.css             landing page + sign in / sign up layout
 ```
