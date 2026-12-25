@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { AuthProvider } from "./context/AuthProvider";
 import { TransactionsProvider } from "./context/TransactionsProvider";
 import { ToastProvider } from "./context/ToastProvider";
+import { AiProvider } from "./context/AiProvider";
 import { useAuth } from "./context/hooks";
 import { AppLayout } from "./components/AppLayout";
 import { AppearanceSync } from "./components/AppearanceSync";
@@ -11,6 +12,7 @@ import { Transactions } from "./pages/Transactions";
 import { Analytics } from "./pages/Analytics";
 import { Calendar } from "./pages/Calendar";
 import { Settings } from "./pages/Settings";
+import { Ask } from "./pages/Ask";
 import { ForgotPassword, Login, ResetPassword, Signup } from "./pages/AuthPages";
 import "./App.css";
 
@@ -49,7 +51,9 @@ function AppRoutes() {
                 element={
                     <RequireAuth>
                         <TransactionsProvider>
-                            <AppLayout />
+                            <AiProvider>
+                                <AppLayout />
+                            </AiProvider>
                         </TransactionsProvider>
                     </RequireAuth>
                 }
@@ -60,6 +64,7 @@ function AppRoutes() {
                 <Route path="expenses" element={<Navigate to="/transactions" replace />} />
                 <Route path="calendar" element={<Calendar />} />
                 <Route path="analytics" element={<Analytics />} />
+                <Route path="ask" element={<Ask />} />
                 <Route path="settings" element={<Settings />} />
             </Route>
 

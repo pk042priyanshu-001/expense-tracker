@@ -91,6 +91,11 @@ const config = {
         retryDelayMs: isTest ? 0 : 800,
         baseUrl: (process.env.GEMINI_API_URL || "https://generativelanguage.googleapis.com/v1beta").replace(/\/$/, ""),
         scansPerDay: Number(process.env.SCANS_PER_DAY) || 30,
+        // Quick add (typed notes) and Ask AI questions per user per day, together.
+        aiPerDay: Number(process.env.AI_REQUESTS_PER_DAY) || 40,
+        // Ask AI looks things up before answering; a stronger model can be set
+        // for it alone. Defaults to the same models as everything else.
+        askModels: list(process.env.GEMINI_ASK_MODELS, process.env.GEMINI_MODELS || "gemini-3.5-flash-lite,gemini-3.1-flash-lite"),
     },
 
     passwordResetMinutes: 30,

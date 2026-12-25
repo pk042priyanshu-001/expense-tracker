@@ -1,17 +1,34 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { NavLink, Outlet, useLocation } from "react-router";
-import { BarChart3, CalendarDays, LayoutDashboard, LogOut, Plus, Receipt, Search, Settings } from "lucide-react";
-import { useAuth, useToast, useTransactions } from "../context/hooks";
+import {
+    BarChart3,
+    CalendarDays,
+    LayoutDashboard,
+    LogOut,
+    Plus,
+    Receipt,
+    Search,
+    Settings,
+    Sparkles,
+} from "lucide-react";
+import { useAi, useAuth, useToast, useTransactions } from "../context/hooks";
 import { TransactionFormModal } from "./TransactionFormModal";
+import { MagicAdd } from "./MagicAdd";
 
+// `ai`: shown only when AI is switched on. `phone: false`: left out of the
+// phone tab bar when AI is on, to keep it at five tabs (a gear icon in the
+// phone's top bar opens Settings instead).
 const NAV_ITEMS = [
     { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
     { to: "/transactions", label: "Transactions", icon: Receipt },
+    { to: "/ask", label: "Ask AI", icon: Sparkles, ai: true },
     { to: "/calendar", label: "Calendar", icon: CalendarDays },
     { to: "/analytics", label: "Analytics", icon: BarChart3 },
-    { to: "/settings", label: "Settings", icon: Settings },
+    { to: "/settings", label: "Settings", icon: Settings, phone: false },
 ];
+
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
 function navClass({ isActive }) {
     return `nav-item ${isActive ? "active" : ""}`;
@@ -22,6 +39,7 @@ function navClass({ isActive }) {
 export function AppLayout() {
     const { user, logout } = useAuth();
     const { saveEntry, deleteEntry } = useTransactions();
+    const { status: ai } = useAi();
     const toast = useToast();
     const location = useLocation();
 
@@ -40,8 +58,26 @@ export function AppLayout() {
     }, []);
     // null = closed, { entry: null, kind, date? } = adding, { entry } = editing.
     const [editor, setEditor] = useState(null);
+    const [quickAdd, setQuickAdd] = useState(false);
 
     const showSearch = location.pathname === "/" || location.pathname === "/transactions";
+    const navItems = NAV_ITEMS.filter((item) => !item.ai || ai.enabled);
+    const phoneNavItems = navItems.filter((item) => !ai.enabled || item.phone !== false);
+
+    // ⌘K / Ctrl+K opens Quick add from anywhere.
+    useEffect(() => {
+        if (!ai.enabled) return undefined;
+
+        const onKey = (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !editor) {
+                event.preventDefault();
+                setQuickAdd(true);
+            }
+        };
+
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [ai.enabled, editor]);
 
     // kind: "expense" | "income". date ("YYYY-MM-DD") is optional: the calendar
     // passes the selected day.
@@ -81,7 +117,7 @@ export function AppLayout() {
                 </NavLink>
 
                 <nav className="navigation" aria-label="Main">
-                    {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+                    {navItems.map(({ to, label, icon: Icon, end }) => (
                         <NavLink key={to} to={to} end={end} className={navClass}>
                             <Icon size={19} />
                             {label}
@@ -127,6 +163,23 @@ export function AppLayout() {
                     )}
 
                     <div className="add-buttons">
+                        {ai.enabled && (
+                            <button
+                                className="magic-button"
+                                onClick={() => setQuickAdd(true)}
+                                aria-label="Quick add with AI"
+                                aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
+                            >
+                                <Sparkles size={17} />
+                                <span>Quick add</span>
+                                <kbd>{isMac ? "⌘K" : "Ctrl K"}</kbd>
+                            </button>
+                        )}
+                        {ai.enabled && (
+                            <NavLink to="/settings" className="icon-button phone-settings" aria-label="Settings">
+                                <Settings size={19} />
+                            </NavLink>
+                        )}
                         <button className="add-button income" onClick={() => openAdd("income")}>
                             <Plus size={18} />
                             <span>Add Income</span>
@@ -142,7 +195,7 @@ export function AppLayout() {
             </main>
 
             <nav className="mobile-nav" aria-label="Main">
-                {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+                {phoneNavItems.map(({ to, label, icon: Icon, end }) => (
                     <NavLink key={to} to={to} end={end} className={navClass}>
                         <Icon size={20} />
                         <span>{label}</span>
@@ -161,6 +214,8 @@ export function AppLayout() {
                     onClose={() => setEditor(null)}
                 />
             )}
+
+            {quickAdd && <MagicAdd currency={user.currency} onClose={() => setQuickAdd(false)} />}
         </div>
     );
 }

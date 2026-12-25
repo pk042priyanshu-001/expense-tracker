@@ -139,8 +139,8 @@ const TRY_NEXT = new Set([404, 429, 500, 503, 504]);
 
 // The free tier is often briefly overloaded, so try each configured model in
 // turn, then the first one once more, all within one time budget.
-async function callWithFallback(body, { budgetMs = config.gemini.totalTimeoutMs } = {}) {
-    const { models, retryDelayMs } = config.gemini;
+async function callWithFallback(body, { budgetMs = config.gemini.totalTimeoutMs, models = config.gemini.models } = {}) {
+    const { retryDelayMs } = config.gemini;
     const attempts = [...models, models[0]];
     const deadline = Date.now() + budgetMs;
     let lastStatus = null;
@@ -234,4 +234,9 @@ async function generateJson({ prompt, schema, temperature = 0.9, budgetMs }) {
     }
 }
 
-module.exports = { readInput, generateJson, isEnabled, setTransport, GeminiError };
+// Any other request (e.g. with tools), returning Google's raw response.
+function generate(body, options) {
+    return callWithFallback(body, options);
+}
+
+module.exports = { readInput, generateJson, generate, describeDay, isEnabled, setTransport, GeminiError };
