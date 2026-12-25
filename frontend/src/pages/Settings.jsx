@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Check, KeyRound, LogOut, Palette, ShieldCheck, Trash2, UserRound, Wallet } from "lucide-react";
+import { Check, Heart, KeyRound, LogOut, Palette, ShieldCheck, Trash2, UserRound, Wallet } from "lucide-react";
 import { api } from "../api";
 import { useAuth, useToast } from "../context/hooks";
 import { CURRENCIES } from "../lib/constants";
 import { PasswordInput } from "../components/PasswordInput";
+import { CopyLinkButton, WhatsAppShareLink } from "../components/ShareWhatsApp";
 import { ACCENTS, THEMES, appearanceOf } from "../lib/appearance";
 import { nextFestival } from "../lib/festivals";
 import { formatDate, todayISO } from "../lib/format";
@@ -329,6 +330,17 @@ function DeleteAccountSection() {
     );
 }
 
+function ShareSection() {
+    return (
+        <Section icon={Heart} title="Share with friends" description="Know someone who'd like Expensely? Send them a link on WhatsApp.">
+            <div className="share-actions">
+                <WhatsAppShareLink className="btn" />
+                <CopyLinkButton />
+            </div>
+        </Section>
+    );
+}
+
 export function Settings() {
     return (
         <>
@@ -342,6 +354,7 @@ export function Settings() {
                 <ProfileSection />
                 <CurrencySection />
                 <AppearanceSection />
+                <ShareSection />
                 <PasswordSection />
                 <SessionSection />
                 <DeleteAccountSection />

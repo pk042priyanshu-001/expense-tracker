@@ -1738,3 +1738,29 @@
         min-height: 100vh;
     }
 }
+
+/* Share on WhatsApp (landing page) */
+
+.lp-cta-share {
+    margin-top: 22px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.lp-cta-share svg {
+    color: #4ade80;
+}
+
+.lp-cta-share:hover {
+    color: white;
+    text-decoration: underline;
+}
+
+.lp-footer nav .whatsapp-link svg {
+    color: #128c4a;
+}
+
+:root[data-theme="dark"] .lp-footer nav .whatsapp-link svg {
+    color: #4ade80;
+}

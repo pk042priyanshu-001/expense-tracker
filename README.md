@@ -36,6 +36,7 @@ A full-stack expense tracker with user accounts.
   "Where did my money go this month?", and get a short answer with a chart and the
   lookups it used. The numbers always come from your own records.
 - Settings: name, currency, appearance (saved to your account), change password, delete account
+- **Share with friends**: one tap opens WhatsApp with a ready-made message and a link to the app (Settings, the sidebar and the landing page)
 - Works on phones (bottom navigation)
 
 ## Security
