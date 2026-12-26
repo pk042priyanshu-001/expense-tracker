@@ -8,14 +8,14 @@ import { LoadStatus } from "../components/LoadStatus";
 import { InsightsPanel } from "../components/Insights";
 import { FestiveScene } from "../components/FestiveScene";
 import { currentFestival, festiveMessage } from "../lib/festivals";
-import { filterTransactions, greeting, monthKey, sumAmounts, todayISO } from "../lib/format";
+import { greeting, monthKey, sumAmounts, todayISO } from "../lib/format";
 
 const RECENT_LIMIT = 8;
 
 export function Dashboard() {
     const { user } = useAuth();
     const { expenses, incomes, transactions } = useTransactions();
-    const { searchTerm, openEdit, removeEntry } = useOutletContext();
+    const { openEdit, removeEntry } = useOutletContext();
     const money = useMoney();
 
     const month = useMemo(() => {
@@ -26,7 +26,6 @@ export function Dashboard() {
     }, [expenses, incomes]);
 
     const monthName = new Date().toLocaleDateString("en-IN", { month: "long" });
-    const filtered = useMemo(() => filterTransactions(transactions, searchTerm), [transactions, searchTerm]);
     const firstName = user.name.split(" ")[0];
     const today = todayISO();
     const festival = user.festive !== false ? currentFestival(today) : null;
@@ -87,21 +86,21 @@ export function Dashboard() {
                             <h3>Recent transactions</h3>
                             <p>Money in and out, newest first</p>
                         </div>
-                        {filtered.length > RECENT_LIMIT ? (
+                        {transactions.length > RECENT_LIMIT ? (
                             <Link className="text-link" to="/transactions">
-                                View all {filtered.length}
+                                View all {transactions.length}
                             </Link>
                         ) : (
-                            <span className="transaction-count">{filtered.length} records</span>
+                            <span className="transaction-count">{transactions.length} records</span>
                         )}
                     </div>
 
                     <TransactionList
-                        entries={filtered.slice(0, RECENT_LIMIT)}
+                        entries={transactions.slice(0, RECENT_LIMIT)}
                         onEdit={openEdit}
                         onDelete={removeEntry}
-                        emptyTitle={searchTerm ? "Nothing matches your search" : "No transactions yet"}
-                        emptyText={searchTerm ? "Try a different search." : "Add your first expense or income to get started."}
+                        emptyTitle="No transactions yet"
+                        emptyText="Add your first expense or income to get started."
                     />
                 </section>
             </LoadStatus>

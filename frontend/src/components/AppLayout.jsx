@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { NavLink, Outlet, useLocation } from "react-router";
+import { NavLink, Outlet } from "react-router";
 import {
     BarChart3,
     CalendarDays,
@@ -8,13 +8,13 @@ import {
     LogOut,
     Plus,
     Receipt,
-    Search,
     Settings,
     Sparkles,
 } from "lucide-react";
 import { useAi, useAuth, useToast, useTransactions } from "../context/hooks";
 import { TransactionFormModal } from "./TransactionFormModal";
 import { MagicAdd } from "./MagicAdd";
+import { SearchBox } from "./SearchBox";
 import { WhatsAppShareLink } from "./ShareWhatsApp";
 
 // `ai`: shown only when AI is switched on. `phone: false`: left out of the
@@ -42,7 +42,6 @@ export function AppLayout() {
     const { saveEntry, deleteEntry } = useTransactions();
     const { status: ai } = useAi();
     const toast = useToast();
-    const location = useLocation();
 
     const [searchTerm, setSearchTerm] = useState("");
     // Whether the server can scan bill photos (it has a Gemini API key).
@@ -61,7 +60,6 @@ export function AppLayout() {
     const [editor, setEditor] = useState(null);
     const [quickAdd, setQuickAdd] = useState(false);
 
-    const showSearch = location.pathname === "/" || location.pathname === "/transactions";
     const navItems = NAV_ITEMS.filter((item) => !item.ai || ai.enabled);
     const phoneNavItems = navItems.filter((item) => !ai.enabled || item.phone !== false);
 
@@ -156,20 +154,7 @@ export function AppLayout() {
                         <div className="brand-mark">₹</div>
                     </NavLink>
 
-                    {showSearch ? (
-                        <label className="search-box">
-                            <Search size={18} />
-                            <input
-                                type="search"
-                                placeholder="Search transactions..."
-                                aria-label="Search transactions"
-                                value={searchTerm}
-                                onChange={(event) => setSearchTerm(event.target.value)}
-                            />
-                        </label>
-                    ) : (
-                        <div />
-                    )}
+                    <SearchBox value={searchTerm} onChange={setSearchTerm} onOpenEntry={openEdit} />
 
                     <div className="add-buttons">
                         {ai.enabled && (

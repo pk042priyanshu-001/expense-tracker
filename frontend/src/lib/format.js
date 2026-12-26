@@ -61,17 +61,18 @@ export function sumAmounts(entries) {
 }
 
 export function filterTransactions(entries, searchTerm) {
-    const search = searchTerm.trim().toLowerCase();
+    // "1,240" finds 1240, since that's how amounts are shown.
+    const words = searchTerm.toLowerCase().replace(/(\d),(?=\d)/g, "$1").split(/\s+/).filter(Boolean);
 
-    if (!search) {
+    if (words.length === 0) {
         return entries;
     }
 
-    return entries.filter((entry) =>
-        [entry.description, entry.category, String(entry.amount)].some((field) =>
-            (field || "").toLowerCase().includes(search)
-        )
-    );
+    // Every word has to appear somewhere: "uber 230" finds an Uber ride for 230.
+    return entries.filter((entry) => {
+        const text = `${entry.description || ""} ${entry.category} ${entry.amount}`.toLowerCase();
+        return words.every((word) => text.includes(word));
+    });
 }
 
 // "2026-12" for any "YYYY-MM-DD"; handy for grouping by month.

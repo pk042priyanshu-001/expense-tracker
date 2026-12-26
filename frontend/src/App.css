@@ -3560,3 +3560,129 @@ button:focus-visible {
         box-shadow: 0 0 0 5px var(--accent-ring);
     }
 }
+
+/* SEARCH RESULTS */
+
+.search {
+    position: relative;
+}
+
+.search-box:focus-within {
+    border-color: var(--accent-bright);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.search-results {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 60;
+    width: 420px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 20px 50px var(--shadow-strong);
+}
+
+.search-summary {
+    margin: 0;
+    padding: 8px 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.search-results ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.search-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.search-result.active {
+    background: var(--surface-hover);
+}
+
+.search-result svg {
+    flex-shrink: 0;
+    color: var(--accent-text);
+}
+
+.search-result.income svg,
+.search-result.income b {
+    color: var(--green-text);
+}
+
+.search-result-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.search-result-text strong {
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.search-result-text span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.search-result b {
+    font-size: 14px;
+}
+
+.search-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 6px;
+    border: none;
+    border-top: 1px solid var(--divider);
+    background: transparent;
+    color: var(--accent-text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.search-all:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 750px) {
+    .topbar {
+        position: relative;
+    }
+
+    /* The box is narrow on a phone, so the results use the full width instead. */
+    .search {
+        position: static;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .search-results {
+        top: calc(100% - 4px);
+        right: 0;
+        width: auto;
+    }
+}
