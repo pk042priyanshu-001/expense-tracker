@@ -10,7 +10,7 @@ const HISTORY_TURNS = 6;
 // The AI features: whether they're switched on, how many requests are left
 // today, and the "Ask" conversation (kept here so it survives page changes).
 export function AiProvider({ children }) {
-    const [status, setStatus] = useState({ loaded: false, enabled: false, limit: 0, remaining: 0 });
+    const [status, setStatus] = useState({ loaded: false, enabled: false, captions: false, limit: 0, remaining: 0 });
     const [conversation, setConversation] = useState([]);
     // The latest conversation, for callbacks that shouldn't re-create on every change.
     const conversationRef = useRef(conversation);
@@ -47,6 +47,13 @@ export function AiProvider({ children }) {
     );
 
     const draftsFromText = useCallback((text) => run("/ai/parse", { text }), [run]);
+    // note: a recording from lib/liveVoice.js; text: anything already typed.
+    const draftsFromVoice = useCallback(
+        ({ base64, mimeType }, text) => run("/ai/parse-voice", { audio: base64, mimeType, text }),
+        [run]
+    );
+    const captionSession = useCallback((details) => api.post("/ai/captions", details), []);
+
     // Photos go through bill scanning (one entry per photo), which has its own daily limit.
     const draftsFromReceipt = useCallback(async ({ base64, mimeType }) => {
         const result = await api.post("/scan", { kind: "expense", image: base64, mimeType, today: todayISO() });
@@ -99,13 +106,15 @@ export function AiProvider({ children }) {
             status,
             conversation,
             draftsFromText,
+            draftsFromVoice,
+            captionSession,
             draftsFromReceipt,
             ask,
             retry,
             markSeen,
             clearConversation,
         }),
-        [status, conversation, draftsFromText, draftsFromReceipt, ask, retry, markSeen, clearConversation]
+        [status, conversation, draftsFromText, draftsFromVoice, captionSession, draftsFromReceipt, ask, retry, markSeen, clearConversation]
     );
 
     return <AiContext.Provider value={value}>{children}</AiContext.Provider>;

@@ -344,7 +344,7 @@ function ShareSection() {
 
 function AboutSection() {
     return (
-        <Section icon={CodeXml} title="How it's built" description="React, Express, PostgreSQL and Gemini. The code is open for anyone to read.">
+        <Section icon={CodeXml} title="How it's built" description="React, Express, PostgreSQL, Gemini and Deepgram. The code is open for anyone to read.">
             <div>
                 <a className="btn btn-secondary link-button" href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
                     View source on GitHub

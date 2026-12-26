@@ -30,7 +30,7 @@ function createApp() {
     // Small bodies everywhere, except photos and voice notes sent for AI entry.
     const smallJson = express.json({ limit: "20kb" });
     const fileJson = express.json({ limit: "8mb" });
-    const fileRoutes = new Set(["/api/scan", "/api/scan/voice"]);
+    const fileRoutes = new Set(["/api/scan", "/api/scan/voice", "/api/ai/parse-voice"]);
     app.use((req, res, next) => (fileRoutes.has(req.path) ? fileJson : smallJson)(req, res, next));
     app.use(cookieParser());
 

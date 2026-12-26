@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, RotateCcw, Search, Sparkles, Trash2 } from "lucide-react";
+import { ArrowUp, Mic, RotateCcw, Search, Sparkles, Square, Trash2 } from "lucide-react";
 import { useAi } from "../context/hooks";
 import { AnswerChart } from "../components/AnswerChart";
+import { canListen } from "../lib/liveVoice";
+import { useVoice } from "../lib/useVoice";
 
 const SUGGESTIONS = [
     "Where did my money go this month?",
@@ -121,10 +123,41 @@ function AnswerCard({ turn, onRetry, onSeen, onTyped }) {
 }
 
 export function Ask() {
-    const { status, conversation, ask, retry, markSeen, clearConversation } = useAi();
+    const { status, conversation, ask, captionSession, retry, markSeen, clearConversation } = useAi();
     const [question, setQuestion] = useState("");
     const endRef = useRef(null);
     const inputRef = useRef(null);
+    const [voiceError, setVoiceError] = useState(null);
+
+    // The words go into the box rather than being sent, so they can be checked first.
+    const voice = useVoice({
+        getSession: captionSession,
+        needsCaptions: true,
+        onError: setVoiceError,
+        onStop: async (session) => {
+            const words = await session.stopForText();
+
+            if (!words) {
+                throw new Error("Couldn't catch that. Try again, or type your question.");
+            }
+
+            setQuestion((typed) => [typed.trim(), words].filter(Boolean).join(" ").slice(0, 500));
+        },
+    });
+    const speaking = voice.status !== "idle";
+
+    const toggleVoice = () => {
+        setVoiceError(null);
+        if (speaking) voice.stop();
+        else voice.start();
+    };
+
+    // Back to the box, ready to check and send, once the microphone is done.
+    useEffect(() => {
+        if (!speaking && question) inputRef.current?.focus();
+        // Only when speaking ends, not on every keystroke.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [speaking]);
 
     const busy = conversation.some((turn) => turn.status === "loading");
     const outOfRequests = status.loaded && status.remaining === 0;
@@ -228,21 +261,40 @@ export function Ask() {
                         ref={inputRef}
                         rows={1}
                         maxLength={500}
-                        placeholder={outOfRequests ? "No AI requests left today" : "Ask about your spending…"}
-                        value={question}
+                        placeholder={outOfRequests ? "No AI requests left today" : speaking ? "Listening…" : "Ask about your spending…"}
+                        value={speaking ? [question.trim(), voice.text].filter(Boolean).join(" ") : question}
+                        readOnly={speaking}
                         onChange={(event) => setQuestion(event.target.value)}
                         onKeyDown={onKeyDown}
                         disabled={outOfRequests}
                     />
+                    {status.captions && canListen() && (
+                        <button
+                            type="button"
+                            className={`mic-button ${speaking ? "on" : ""}`}
+                            onClick={toggleVoice}
+                            disabled={outOfRequests || busy || voice.status === "starting" || voice.status === "finishing"}
+                            aria-label={speaking ? "Stop listening" : "Ask by voice"}
+                            title={speaking ? "Stop listening" : "Ask by voice"}
+                        >
+                            {speaking ? <Square size={15} fill="currentColor" /> : <Mic size={19} />}
+                        </button>
+                    )}
                     <button
                         type="submit"
                         className="send-button"
                         aria-label="Send question"
-                        disabled={!question.trim() || busy || outOfRequests}
+                        disabled={!question.trim() || busy || outOfRequests || speaking}
                     >
                         <ArrowUp size={19} />
                     </button>
                 </form>
+
+                {voiceError && (
+                    <p className="form-error ask-voice-error" role="alert">
+                        {voiceError}
+                    </p>
+                )}
 
                 <p className="ask-foot">
                     {outOfRequests

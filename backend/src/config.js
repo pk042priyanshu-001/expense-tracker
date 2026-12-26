@@ -75,6 +75,13 @@ const config = {
         from: process.env.EMAIL_FROM || "Expensely <onboarding@resend.dev>",
     },
 
+    // Live captions while speaking (Deepgram). Disabled when DEEPGRAM_API_KEY is unset.
+    deepgram: {
+        apiKey: process.env.DEEPGRAM_API_KEY,
+        baseUrl: (process.env.DEEPGRAM_API_URL || "https://api.deepgram.com").replace(/\/$/, ""),
+        sessionsPerDay: Number(process.env.VOICE_SESSIONS_PER_DAY) || 40,
+    },
+
     // AI entry: bill photos and voice notes (Google Gemini API). Disabled when GEMINI_API_KEY is unset.
     gemini: {
         apiKey: process.env.GEMINI_API_KEY,

@@ -559,7 +559,7 @@ const PROMISES = [
     {
         icon: ImageOff,
         title: "We don't store photos or voice notes",
-        body: "They go to Google's Gemini to be read and are never saved by Expensely. Only the entry you save is stored.",
+        body: "They go to Google's Gemini (and Deepgram for live captions) to be read, and are never saved by Expensely. Only the entry you save is stored.",
     },
     {
         icon: Trash2,
@@ -595,7 +595,7 @@ function Privacy() {
 
 // ---------- How it's built ----------
 
-const STACK = ["React 19", "Vite", "Express 5", "PostgreSQL", "Gemini", "Netlify", "Render"];
+const STACK = ["React 19", "Vite", "Express 5", "PostgreSQL", "Gemini", "Deepgram", "Netlify", "Render"];
 
 const CHOICES = [
     {
@@ -608,11 +608,11 @@ const CHOICES = [
     },
     {
         title: "It copes when things are slow",
-        body: "If one AI model is busy the next one is tried, and pages show up straight away while the free server wakes from sleep.",
+        body: "If one AI model is busy the next one is tried, voice notes work without live captions, and pages show up straight away while the free server wakes from sleep.",
     },
     {
         title: "Tested end to end",
-        body: "90+ API tests run against a real in-memory Postgres, with the AI faked so they're quick and free to run.",
+        body: "100+ API tests run against a real in-memory Postgres, with the AI faked so they're quick and free to run.",
     },
 ];
 

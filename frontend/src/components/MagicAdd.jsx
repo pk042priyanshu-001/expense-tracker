@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Camera, CornerDownLeft, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowLeft, Camera, CornerDownLeft, Mic, Sparkles, Square, Trash2, X } from "lucide-react";
 import { useAi, useToast, useTransactions } from "../context/hooks";
 import { KINDS, currencySymbol } from "../lib/constants";
 import { prepareBillPhoto } from "../lib/image";
+import { MAX_RECORDING_SECONDS } from "../lib/audio";
+import { canListen } from "../lib/liveVoice";
+import { useVoice } from "../lib/useVoice";
 
 const EXAMPLES = [
     "Dinner with Rahul 450 yesterday",
@@ -107,10 +110,10 @@ function DraftCard({ draft, index, currency, onChange, onRemove }) {
     );
 }
 
-// The ⌘K "Quick add" dialog. Type a sentence or add a receipt photo, check the
+// The ⌘K "Quick add" dialog. Type a sentence, say it, or add a receipt photo, check the
 // drafts the AI makes, then save them all at once.
 export function MagicAdd({ currency, onClose }) {
-    const { status, draftsFromText, draftsFromReceipt } = useAi();
+    const { status, draftsFromText, draftsFromVoice, captionSession, draftsFromReceipt } = useAi();
     const { saveEntry } = useTransactions();
     const toast = useToast();
 
@@ -123,6 +126,9 @@ export function MagicAdd({ currency, onClose }) {
     const [photo, setPhoto] = useState(null);
     const [drafts, setDrafts] = useState([]);
     const [note, setNote] = useState(null);
+    // What the drafts were made from: "note" | "photo" | "voice".
+    const [source, setSource] = useState("note");
+    const [heard, setHeard] = useState("");
     const [error, setError] = useState(null);
     const [saving, setSaving] = useState(null);
     const [dragging, setDragging] = useState(false);
@@ -163,11 +169,35 @@ export function MagicAdd({ currency, onClose }) {
         }
     };
 
+    // The captions are only a preview: the drafts come from the recording itself,
+    // which is more accurate and works even if the captions don't.
+    const voice = useVoice({
+        getSession: status.captions ? captionSession : null,
+        onError: setError,
+        onStop: async (session) => {
+            const recording = await session.stopForNote();
+            setPhoto(null);
+            setSource("voice");
+            setHeard(voice.text);
+            await read(async () => {
+                const result = await draftsFromVoice(recording, text.trim());
+                setHeard(result.transcript || "");
+                return result;
+            });
+        },
+    });
+
+    const startSpeaking = () => {
+        setError(null);
+        voice.start();
+    };
+
     const submitText = (event) => {
         event?.preventDefault();
 
         if (text.trim()) {
             setPhoto(null);
+            setSource("note");
             read(() => draftsFromText(text.trim()));
         }
     };
@@ -178,6 +208,7 @@ export function MagicAdd({ currency, onClose }) {
         try {
             const prepared = await prepareBillPhoto(file);
             setPhoto({ ...prepared, previewUrl: `data:${prepared.mimeType};base64,${prepared.base64}` });
+            setSource("photo");
             read(() => draftsFromReceipt(prepared));
         } catch (err) {
             setError(err.message);
@@ -194,7 +225,7 @@ export function MagicAdd({ currency, onClose }) {
     const onPaste = (event) => {
         const file = [...event.clipboardData.files].find((f) => f.type.startsWith("image/"));
 
-        if (file && step === "write") {
+        if (file && step === "write" && !speaking) {
             event.preventDefault();
             readPhoto(file);
         }
@@ -204,7 +235,7 @@ export function MagicAdd({ currency, onClose }) {
         event.preventDefault();
         setDragging(false);
 
-        if (step === "write") {
+        if (step === "write" && !speaking) {
             readPhoto(event.dataTransfer.files[0]);
         }
     };
@@ -242,12 +273,18 @@ export function MagicAdd({ currency, onClose }) {
     };
 
     const backToWrite = () => {
+        // Put what was said in the box, so a misheard word can be fixed by typing.
+        if (source === "voice") {
+            setText((typed) => [typed.trim(), heard].filter(Boolean).join(", ").slice(0, 500));
+        }
+
         setStep("write");
         setDrafts([]);
         setNote(null);
     };
 
     const outOfRequests = status.remaining === 0;
+    const speaking = step === "write" && voice.status !== "idle";
 
     return (
         <dialog
@@ -259,7 +296,7 @@ export function MagicAdd({ currency, onClose }) {
             onPaste={onPaste}
             onDragOver={(event) => {
                 event.preventDefault();
-                setDragging(step === "write");
+                setDragging(step === "write" && !speaking);
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
@@ -273,7 +310,9 @@ export function MagicAdd({ currency, onClose }) {
                         <h2 id="magic-title">
                             {step === "review"
                                 ? `Check ${drafts.length === 1 ? "this draft" : `these ${drafts.length} drafts`}`
-                                : "Just type it"}
+                                : speaking
+                                  ? "I'm listening"
+                                  : "Just say it, or type it"}
                         </h2>
                     </div>
 
@@ -282,7 +321,38 @@ export function MagicAdd({ currency, onClose }) {
                     </button>
                 </div>
 
-                {step === "write" && (
+                {speaking && (
+                    <div className="voice-panel">
+                        <div className={`voice-orb ${voice.status}`} aria-hidden="true">
+                            <Mic size={26} />
+                        </div>
+
+                        <p className={`voice-words ${voice.text ? "" : "waiting"}`} aria-live="polite">
+                            {voice.text ||
+                                (voice.status === "starting"
+                                    ? "Starting the microphone…"
+                                    : !voice.captions && voice.seconds > 1
+                                      ? "Recording. Say everything, then tap Done."
+                                      : "Try “dinner 450 kal, auto 80, mom ne 2,000 diye”")}
+                        </p>
+
+                        <p className="magic-foot">
+                            {MAX_RECORDING_SECONDS - voice.seconds} seconds left
+                        </p>
+
+                        <div className="magic-actions">
+                            <button type="button" className="btn btn-secondary" onClick={voice.cancel}>
+                                Cancel
+                            </button>
+                            <button type="button" className="btn btn-primary" onClick={voice.stop} disabled={voice.status !== "listening"} autoFocus>
+                                <Square size={14} fill="currentColor" aria-hidden="true" />
+                                Done
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {step === "write" && !speaking && (
                     <form className="magic-write" onSubmit={submitText}>
                         <label htmlFor="magic-input" className="sr-only">
                             Describe what you spent or received
@@ -314,15 +384,23 @@ export function MagicAdd({ currency, onClose }) {
                         )}
 
                         <div className="magic-actions">
-                            <button
-                                type="button"
-                                className="btn btn-secondary"
-                                onClick={() => fileRef.current.click()}
-                                disabled={outOfRequests}
-                            >
-                                <Camera size={17} />
-                                Scan a receipt
-                            </button>
+                            <div className="magic-inputs">
+                                {canListen() && (
+                                    <button type="button" className="btn btn-secondary" onClick={startSpeaking} disabled={outOfRequests}>
+                                        <Mic size={17} />
+                                        Speak
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    className="btn btn-secondary"
+                                    onClick={() => fileRef.current.click()}
+                                    disabled={outOfRequests}
+                                >
+                                    <Camera size={17} />
+                                    Scan a receipt
+                                </button>
+                            </div>
                             <input
                                 ref={fileRef}
                                 type="file"
@@ -342,7 +420,7 @@ export function MagicAdd({ currency, onClose }) {
 
                         <p className="magic-foot">
                             {outOfRequests
-                                ? "You've used today's AI requests. They reset at midnight UTC."
+                                ? "You've used today's AI requests. Try again tomorrow."
                                 : `You can also drop or paste a receipt photo here. ${status.remaining} AI requests left today.`}
                         </p>
                     </form>
@@ -356,7 +434,7 @@ export function MagicAdd({ currency, onClose }) {
                                 <span className="scan-line" aria-hidden="true" />
                             </div>
                         ) : (
-                            <blockquote className="magic-quote">{text}</blockquote>
+                            <blockquote className="magic-quote">{source === "voice" ? heard || "Your voice note" : text}</blockquote>
                         )}
 
                         <p className="thinking">
@@ -376,6 +454,7 @@ export function MagicAdd({ currency, onClose }) {
                 {step === "review" && (
                     <form onSubmit={saveAll}>
                         {note && <p className="notice">{note}</p>}
+                        {source === "voice" && heard && <blockquote className="magic-quote heard">{heard}</blockquote>}
 
                         <ul className="draft-list">
                             {drafts.map((draft, index) => (
@@ -390,7 +469,7 @@ export function MagicAdd({ currency, onClose }) {
                             ))}
                         </ul>
 
-                        <p className="magic-foot">Made by AI from your {photo ? "photo" : "note"}. Check before saving.</p>
+                        <p className="magic-foot">Made by AI from your {source === "voice" ? "voice note" : source}. Check before saving.</p>
 
                         <div className="magic-actions">
                             <button type="button" className="btn btn-secondary" onClick={backToWrite} disabled={Boolean(saving)}>

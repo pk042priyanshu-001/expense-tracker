@@ -29,7 +29,7 @@ A full-stack expense tracker with user accounts.
 - **Festive touches**: a greeting and small animated decoration on the Dashboard
   for Diwali, Holi, Independence Day, Christmas and New Year, switched on by date
   (can be turned off in Settings)
-- **Quick add (⌘K / Ctrl+K)**: type one sentence with several entries ("dinner with
+- **Quick add (⌘K / Ctrl+K)**: type or say one sentence with several entries ("dinner with
   Rahul 450 kal, auto 80, got 2k from mom") or drop in a bill photo, check the drafts,
   save them all at once.
 - **Ask AI**: ask about your money in plain words (English, Hindi or Hinglish), e.g.
@@ -110,6 +110,8 @@ It applies only the files in `backend/migrations/` that haven't run yet, so it's
 | `GEMINI_API_KEY` | optional: from aistudio.google.com ("Get API key"); turns on AI entry (photo and voice) |
 | `SCANS_PER_DAY` | optional: AI entries (photos + voice notes together) allowed per user per day (default 30) |
 | `AI_REQUESTS_PER_DAY` | optional: Quick add notes + Ask AI questions allowed per user per day (default 40) |
+| `DEEPGRAM_API_KEY` | optional: from console.deepgram.com, role **Member or higher**; shows live captions while you speak and turns on voice in Ask AI |
+| `VOICE_SESSIONS_PER_DAY` | optional: live caption sessions allowed per user per day (default 40) |
 | `GEMINI_ASK_MODELS` | optional: models for Ask AI only (defaults to `GEMINI_MODELS`) |
 | `DB_*` or `DATABASE_URL` | your Neon details (already set) |
 
@@ -189,6 +191,8 @@ Render's free plan sleeps when idle and takes up to a minute to wake, so pages d
 
 **Ask AI** (`POST /api/ai/ask`): Gemini never sees the database. It gets two read-only lookups, `summarize_transactions` (totals, optionally by category, month, week or day) and `list_transactions` (newest or largest entries), which run fixed, parameterised SQL limited to the signed-in user. Gemini decides which lookups to call, then finishes with `show_answer` (one to three sentences and an optional donut, bar or line chart). Lookup arguments are validated again on the server, a question takes at most 5 Gemini calls within 22 seconds, and the lookups used are shown under the answer. The last few questions and answers are sent along so follow-ups like "and last month?" work.
 
+**By voice**: the browser records 16 kHz audio (`public/voice-worklet.js`) and streams it straight to Deepgram's Nova-3 for live English/Hindi captions. `POST /api/ai/captions` gives it a token that expires in 30 seconds, so the API key stays on the server, and `mip_opt_out` asks Deepgram not to keep the audio or train on it. In Quick add the captions are only a preview: the recording itself goes to Gemini (`POST /api/ai/parse-voice`), because live captions sometimes miss the first or last word. So if Deepgram is down or not set up, speaking still works, just without live words. In Ask AI the words go into the box to check before sending.
+
 Both share one daily allowance per user (`AI_REQUESTS_PER_DAY`); requests that fail (bad input, AI busy) aren't counted. Like the scan limit, it's kept in memory, so it resets if the server restarts. Without `GEMINI_API_KEY`, the Quick add button and the Ask AI page are hidden.
 
 ## Project structure
@@ -200,6 +204,7 @@ backend/
   src/config.js             all environment settings
   src/routes/               auth, users, entries, scan, insights, ai
   src/gemini.js             Gemini calls with model fallback
+  src/deepgram.js           short-lived tokens for live captions
   src/ai/                   Quick add (drafts.js) and Ask AI (ask.js)
   src/insights/             insight facts + AI wording
   src/validation.js         request schemas
