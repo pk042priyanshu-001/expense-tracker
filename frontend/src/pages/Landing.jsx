@@ -7,6 +7,7 @@ import {
     Camera,
     Car,
     Check,
+    CodeXml,
     DatabaseZap,
     Gauge,
     Gift,
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 import { ACCENTS, applyAppearance, rememberAppearance, resolveTheme, savedAppearance } from "../lib/appearance";
 import { WhatsAppShareLink } from "../components/ShareWhatsApp";
+import { SOURCE_URL } from "../lib/links";
 import "../marketing.css";
 
 const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -547,7 +549,7 @@ const PROMISES = [
     {
         icon: Calculator,
         title: "The app does the maths",
-        body: "Totals and insights are calculated by Expensely itself. The AI words things nicely but never makes up a number.",
+        body: "Totals and insights are calculated by Expensely itself. An AI rewording that changes a figure is thrown away.",
     },
     {
         icon: DatabaseZap,
@@ -556,8 +558,8 @@ const PROMISES = [
     },
     {
         icon: ImageOff,
-        title: "Photos and voice notes aren't kept",
-        body: "They're read once to fill in the form, then thrown away. Only the entry you save is stored.",
+        title: "We don't store photos or voice notes",
+        body: "They go to Google's Gemini to be read and are never saved by Expensely. Only the entry you save is stored.",
     },
     {
         icon: Trash2,
@@ -587,6 +589,65 @@ function Privacy() {
                     </Reveal>
                 ))}
             </div>
+        </section>
+    );
+}
+
+// ---------- How it's built ----------
+
+const STACK = ["React 19", "Vite", "Express 5", "PostgreSQL", "Gemini", "Netlify", "Render"];
+
+const CHOICES = [
+    {
+        title: "The AI never does the sums",
+        body: "Insights are plain arithmetic in code. Gemini only rewords them, and any rewording with a number the app didn't supply is rejected.",
+    },
+    {
+        title: "Ask AI can't run its own SQL",
+        body: "It picks from two read-only lookups. The queries are fixed and parameterised, and always limited to the signed-in user.",
+    },
+    {
+        title: "It copes when things are slow",
+        body: "If one AI model is busy the next one is tried, and pages show up straight away while the free server wakes from sleep.",
+    },
+    {
+        title: "Tested end to end",
+        body: "90+ API tests run against a real in-memory Postgres, with the AI faked so they're quick and free to run.",
+    },
+];
+
+function HowItsBuilt() {
+    return (
+        <section className="lp-section" id="built" aria-labelledby="built-title">
+            <Reveal className="lp-built">
+                <div className="lp-built-head">
+                    <div>
+                        <p className="lp-eyebrow">Under the hood</p>
+                        <h2 id="built-title">How it's built.</h2>
+                        <p className="lp-sub">A full-stack project by Priyanshu Katiyar. The code is public, so have a look around.</p>
+                    </div>
+                    <a className="lp-btn lp-btn-ghost" href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
+                        <CodeXml size={18} aria-hidden="true" />
+                        View source on GitHub
+                        <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                </div>
+
+                <ul className="lp-stack" aria-label="Built with">
+                    {STACK.map((name) => (
+                        <li key={name}>{name}</li>
+                    ))}
+                </ul>
+
+                <div className="lp-choices">
+                    {CHOICES.map(({ title, body }) => (
+                        <div key={title}>
+                            <h3>{title}</h3>
+                            <p>{body}</p>
+                        </div>
+                    ))}
+                </div>
+            </Reveal>
         </section>
     );
 }
@@ -636,6 +697,7 @@ export function Landing() {
                     <a href="#insights">Insights</a>
                     <a href="#how">How it works</a>
                     <a href="#privacy">Privacy</a>
+                    <a href="#built">How it's built</a>
                 </nav>
 
                 <div className="lp-nav-actions">
@@ -656,6 +718,7 @@ export function Landing() {
                 <InsightsBento />
                 <Steps />
                 <Privacy />
+                <HowItsBuilt />
 
                 <Reveal as="section" className="lp-cta" aria-labelledby="cta-title">
                     <h2 id="cta-title">Know where every rupee goes.</h2>
@@ -680,6 +743,9 @@ export function Landing() {
                 </span>
                 <span>Made in India for people who'd rather not do maths.</span>
                 <nav aria-label="Account">
+                    <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
+                        Source code
+                    </a>
                     <WhatsAppShareLink iconSize={15}>Share</WhatsAppShareLink>
                     <Link to="/login">Sign in</Link>
                     <Link to="/signup">Create account</Link>

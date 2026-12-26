@@ -168,7 +168,7 @@ Without `GEMINI_API_KEY`, the Photo and Speak buttons are simply hidden (Speak i
 
 1. `src/insights/facts.js` works out every insight with plain arithmetic from the last 13 months: spending pace against the same point in previous months, the category that changed most, weekends against weekdays, regular monthly payments (and one that's due soon), last month's savings rate, frequent places and small spends. Each comes with built-in wording.
 2. `src/insights/writer.js` asks Gemini to reword the cards and tips in a different "voice" each day. Any rewording that mentions a number the app didn't give it is thrown away, so figures are never made up. Tips are limited to general budgeting guidance (no specific investments).
-3. The AI result is kept in memory per user until their numbers change, and the AI is asked at most once every 10 minutes per user. Between rounds, cards whose numbers didn't change keep their AI wording. New users with too little data see a "warming up" card and no AI call is made.
+3. Nobody waits for the AI: the cards go out at once with their built-in wording and `aiPending: true`, Gemini rewords them in the background, and the Dashboard asks again a few times until the new words are ready. They're kept in memory per user until the numbers change, with at most one AI round every 10 minutes. New users with too little data see a "warming up" card and no AI call is made.
 
 Insights work without `GEMINI_API_KEY` too, using the built-in wording.
 
@@ -178,6 +178,10 @@ Insights work without `GEMINI_API_KEY` too, using the built-in wording.
 - The choice is saved on the user (`theme`, `accent`, `festive`, migration `003_appearance.sql`) and copied to `localStorage`; a tiny script in `index.html` applies it before the page draws, so there's no white flash in dark mode.
 - Festival dates live in `frontend/src/lib/festivals.js`. Christmas, New Year and Independence Day are fixed; **Diwali and Holi move every year, so add the next years' dates there** (currently up to Diwali 2028 and Holi 2027).
 - Preview any festival with `?festival=diwali` (or `holi`, `independence`, `christmas`, `newyear`) on the Dashboard URL.
+
+## First load
+
+Render's free plan sleeps when idle and takes up to a minute to wake, so pages don't wait for it unless they must. A small `localStorage` note (`src/lib/session.js`) says whether someone signed in on this browser. Without it, the landing and sign-in pages show straight away while the "who is signed in?" check wakes the server in the background; signing in waits for that check. Returning users see a splash screen until the server answers. `index.html` carries the same splash, so the page is never blank while the JavaScript loads.
 
 ## Quick add and Ask AI
 

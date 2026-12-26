@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CircleAlert, LoaderCircle } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 
 // Shown while the app asks the server who is signed in. Render's free plan
 // sleeps after inactivity and can take ~50s to wake, so explain long waits.
@@ -13,8 +13,10 @@ export function FullPageLoader() {
 
     return (
         <div className="auth-page">
-            <div className="full-page-status">
-                <LoaderCircle size={30} className="spin" />
+            <div className="full-page-status" role="status">
+                <div className="brand-mark splash-mark" aria-hidden="true">
+                    ₹
+                </div>
                 <p>{slow ? "Waking up the server. This can take up to a minute..." : "Loading..."}</p>
             </div>
         </div>

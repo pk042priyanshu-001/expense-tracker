@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Heart, KeyRound, LogOut, Palette, ShieldCheck, Trash2, UserRound, Wallet } from "lucide-react";
+import { Check, CodeXml, Heart, KeyRound, LogOut, Palette, ShieldCheck, Trash2, UserRound, Wallet } from "lucide-react";
 import { api } from "../api";
 import { useAuth, useToast } from "../context/hooks";
 import { CURRENCIES } from "../lib/constants";
@@ -8,6 +8,7 @@ import { CopyLinkButton, WhatsAppShareLink } from "../components/ShareWhatsApp";
 import { ACCENTS, THEMES, appearanceOf } from "../lib/appearance";
 import { nextFestival } from "../lib/festivals";
 import { formatDate, todayISO } from "../lib/format";
+import { SOURCE_URL } from "../lib/links";
 
 function Section({ icon: Icon, title, description, children, danger = false }) {
     return (
@@ -341,6 +342,19 @@ function ShareSection() {
     );
 }
 
+function AboutSection() {
+    return (
+        <Section icon={CodeXml} title="How it's built" description="React, Express, PostgreSQL and Gemini. The code is open for anyone to read.">
+            <div>
+                <a className="btn btn-secondary link-button" href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
+                    View source on GitHub
+                    <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+            </div>
+        </Section>
+    );
+}
+
 export function Settings() {
     return (
         <>
@@ -355,6 +369,7 @@ export function Settings() {
                 <CurrencySection />
                 <AppearanceSection />
                 <ShareSection />
+                <AboutSection />
                 <PasswordSection />
                 <SessionSection />
                 <DeleteAccountSection />

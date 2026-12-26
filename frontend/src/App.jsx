@@ -15,19 +15,21 @@ import { Settings } from "./pages/Settings";
 import { Ask } from "./pages/Ask";
 import { ForgotPassword, Login, ResetPassword, Signup } from "./pages/AuthPages";
 import { Landing } from "./pages/Landing";
+import { maybeSignedIn } from "./lib/session";
 import "./App.css";
 
 // Signed-out visitors see the landing page at "/", and are sent to /login
 // (and brought back afterwards) from anywhere else.
 function RequireAuth({ children }) {
-    const { user } = useAuth();
+    const { user, status, retry } = useAuth();
     const location = useLocation();
 
-    if (!user) {
-        return location.pathname === "/" ? <Landing /> : <Navigate to="/login" replace state={{ from: location }} />;
-    }
+    if (user) return children;
+    if (location.pathname === "/") return <Landing />;
+    if (status === "loading") return <FullPageLoader />;
+    if (status === "offline") return <OfflineScreen onRetry={retry} />;
 
-    return children;
+    return <Navigate to="/login" replace state={{ from: location }} />;
 }
 
 // Signed-in users have no reason to see the login/signup pages.
@@ -39,8 +41,12 @@ function SignedOutOnly({ children }) {
 function AppRoutes() {
     const { status, retry } = useAuth();
 
-    if (status === "loading") return <FullPageLoader />;
-    if (status === "offline") return <OfflineScreen onRetry={retry} />;
+    // Only someone who was signed in here waits for the server. Everyone else
+    // gets the landing and sign-in pages at once, while the check (which also
+    // wakes a sleeping server) carries on in the background.
+    if (status !== "ready" && maybeSignedIn()) {
+        return status === "loading" ? <FullPageLoader /> : <OfflineScreen onRetry={retry} />;
+    }
 
     return (
         <Routes>
