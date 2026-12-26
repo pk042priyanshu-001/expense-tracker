@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, onUnauthorized } from "../api";
+import { rememberSignedIn } from "../lib/session";
 import { AuthContext } from "./hooks";
 
 // Pauses between retries while the server wakes from sleep (about 2 minutes in total).
@@ -12,10 +13,19 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [status, setStatus] = useState("loading");
     const [attempt, setAttempt] = useState(0);
+    // Resolves when the current check is over. Signing in waits for it, so a
+    // sleeping server is awake by then and a late "nobody is signed in" answer
+    // can't undo a sign-in that just worked.
+    const checked = useRef(Promise.resolve());
 
     useEffect(() => {
         let active = true;
         let timer;
+        let finish;
+
+        checked.current = new Promise((resolve) => {
+            finish = resolve;
+        });
 
         const check = (tries) => {
             api.get("/auth/me")
@@ -23,6 +33,7 @@ export function AuthProvider({ children }) {
                     if (active) {
                         setUser(data.user);
                         setStatus("ready");
+                        finish();
                     }
                 })
                 .catch((error) => {
@@ -40,6 +51,7 @@ export function AuthProvider({ children }) {
 
                     setUser(null);
                     setStatus(error.status === 401 ? "ready" : "offline");
+                    finish();
                 });
         };
 
@@ -48,8 +60,13 @@ export function AuthProvider({ children }) {
         return () => {
             active = false;
             clearTimeout(timer);
+            finish();
         };
     }, [attempt]);
+
+    useEffect(() => {
+        if (status === "ready") rememberSignedIn(Boolean(user));
+    }, [status, user]);
 
     // Any API call answered with 401 means the session ended: show the login page.
     useEffect(() => onUnauthorized(() => setUser(null)), []);
@@ -60,13 +77,17 @@ export function AuthProvider({ children }) {
     }, []);
 
     const login = useCallback(async (email, password) => {
+        await checked.current;
         const data = await api.post("/auth/login", { email, password });
         setUser(data.user);
+        setStatus("ready");
     }, []);
 
     const signup = useCallback(async (name, email, password) => {
+        await checked.current;
         const data = await api.post("/auth/signup", { name, email, password });
         setUser(data.user);
+        setStatus("ready");
     }, []);
 
     const logout = useCallback(async () => {

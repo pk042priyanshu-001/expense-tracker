@@ -212,6 +212,19 @@ function politeAi(body) {
     return { candidates: [{ content: { parts: [{ text: JSON.stringify(answer) }] } }] };
 }
 
+// Fetches insights, then again until the background rewording has finished.
+async function settledInsights(who, today) {
+    let res = await who.get(`/api/insights?today=${today}`);
+
+    for (let i = 0; res.body.aiPending && i < 50; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        res = await who.get(`/api/insights?today=${today}`);
+    }
+
+    assert.equal(res.body.aiPending, false, "the AI round finished");
+    return res;
+}
+
 let dayCounter = 0;
 // Each test uses a different "today" so the server's cache doesn't carry over.
 const freshDay = () => `2026-12-${String(10 + dayCounter++).padStart(2, "0")}`;
@@ -230,7 +243,7 @@ describe("GET /api/insights", () => {
 
     test("returns AI-worded cards and tips, then serves repeats from memory", async () => {
         const today = freshDay();
-        const first = await browser.get(`/api/insights?today=${today}`);
+        const first = await settledInsights(browser, today);
 
         assert.equal(first.status, 200);
         assert.equal(first.body.aiWritten, true);
@@ -249,10 +262,35 @@ describe("GET /api/insights", () => {
         assert.equal(geminiCalls.length, 1, "no second AI call for the same numbers");
     });
 
+    test("never waits for the AI: the built-in wording comes straight back", async () => {
+        let finishAi;
+        geminiAnswer = (body) => new Promise((resolve) => (finishAi = () => resolve(politeAi(body))));
+
+        const quick = await signUpWithData("quick@example.com");
+        const first = await quick.get(`/api/insights?today=${TODAY}`);
+
+        assert.equal(first.status, 200);
+        assert.equal(first.body.aiPending, true);
+        assert.equal(first.body.aiWritten, false);
+        assert.ok(first.body.cards.length >= 3);
+
+        await quick.get(`/api/insights?today=${TODAY}`);
+        assert.equal(geminiCalls.length, 1, "asking again doesn't start a second AI round");
+
+        finishAi();
+        const later = await settledInsights(quick, TODAY);
+        assert.equal(later.body.aiWritten, true);
+        assert.deepEqual(
+            later.body.cards.map((c) => c.id),
+            first.body.cards.map((c) => c.id),
+            "same cards in the same order, only the words change"
+        );
+    });
+
     test("between AI rounds, unchanged cards keep their AI wording", async () => {
         const fresh = await signUpWithData("between@example.com");
 
-        const first = await fresh.get(`/api/insights?today=${TODAY}`);
+        const first = await settledInsights(fresh, TODAY);
         assert.equal(first.body.aiWritten, true);
         const calls = geminiCalls.length;
 
@@ -277,7 +315,7 @@ describe("GET /api/insights", () => {
         };
 
         const liar = await signUpWithData("liar@example.com");
-        const res = await liar.get(`/api/insights?today=${TODAY}`);
+        const res = await settledInsights(liar, TODAY);
         assert.equal(res.status, 200);
         assert.equal(geminiCalls.length, 1, "the AI was asked");
         assert.ok(res.body.cards.every((c) => !c.body.includes("987654")));
@@ -288,7 +326,7 @@ describe("GET /api/insights", () => {
         geminiAnswer = new gemini.GeminiError(503, "high demand");
 
         const browser2 = await signUpWithData("busy@example.com");
-        const first = await browser2.get(`/api/insights?today=${TODAY}`);
+        const first = await settledInsights(browser2, TODAY);
 
         assert.equal(first.status, 200);
         assert.equal(first.body.aiWritten, false);

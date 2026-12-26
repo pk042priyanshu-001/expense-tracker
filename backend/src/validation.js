@@ -55,6 +55,17 @@ function base64File({ empty, tooBig, max, bad }) {
     return z.string().min(100, empty).max(max, tooBig).regex(/^[A-Za-z0-9+/]+={0,2}$/, bad);
 }
 
+// A voice note, recorded by the app as 16 kHz mono WAV (about 1.3 MB of base64 for 30 seconds).
+const recording = {
+    mimeType: z.enum(["audio/wav"], "Please send a WAV recording"),
+    audio: base64File({
+        max: 2_000_000,
+        empty: "That recording is empty",
+        tooBig: "That recording is too long (max 30 seconds)",
+        bad: "That recording couldn't be read",
+    }),
+};
+
 const schemas = {
     signup: z.object({ name, email, password: newPassword }),
 
@@ -126,6 +137,17 @@ const schemas = {
         today: expenseDate,
     }),
 
+    // Quick add by voice: a recording that may describe several entries, plus
+    // anything already typed.
+    aiVoice: z.object({
+        ...recording,
+        text: z.string().trim().max(500, "Keep it under 500 characters").default(""),
+        today: expenseDate,
+    }),
+
+    // Live captions: the rate the browser will send audio at.
+    voiceSession: z.object({ sampleRate: z.number().int().min(8000).max(48000) }),
+
     // Ask AI. history = earlier questions and answers, so "and last month?" works.
     aiAsk: z.object({
         question: z.string().trim().min(1, "Ask a question").max(500, "Keep your question under 500 characters"),
@@ -139,16 +161,10 @@ const schemas = {
     // GET /api/insights?today=YYYY-MM-DD: the user's own date, from the browser.
     insights: z.object({ today: expenseDate }),
 
-    // A voice note, recorded by the app as 16 kHz mono WAV (about 1.3 MB of base64 for 30 seconds).
+    // A voice note describing one entry.
     voice: z.object({
         kind: entryKind,
-        mimeType: z.enum(["audio/wav"], "Please send a WAV recording"),
-        audio: base64File({
-            max: 2_000_000,
-            empty: "That recording is empty",
-            tooBig: "That recording is too long (max 30 seconds)",
-            bad: "That recording couldn't be read",
-        }),
+        ...recording,
         // The user's local date, used to work out "yesterday" and so on.
         today: expenseDate,
     }),

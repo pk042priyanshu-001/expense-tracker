@@ -1,6 +1,7 @@
 const crypto = require("crypto");
 const express = require("express");
 const db = require("../db");
+const gemini = require("../gemini");
 const { requireAuth } = require("../middleware");
 const { schemas, validate } = require("../validation");
 const { computeInsights } = require("../insights/facts");
@@ -13,6 +14,7 @@ router.use(requireAuth);
 // The AI rewording is remembered per user until their numbers change, so a
 // page reload costs nothing. It's only kept in memory: after a restart the
 // next visit simply asks again (a fraction of a paisa with Flash-Lite).
+// Each entry: { key, wording: { cards, tips } | null, aiAt, pending }.
 const cache = new Map();
 const MAX_CACHED_USERS = 2000;
 // Don't ask the AI again more often than this, even if the numbers change
@@ -25,22 +27,35 @@ function remember(userId, entry) {
     if (cache.size > MAX_CACHED_USERS) cache.delete(cache.keys().next().value);
 }
 
-// Between AI rounds, keep the AI's words for any card or tip whose numbers
-// haven't changed; the ones that did change get the built-in wording.
-function reuseWording(computed, previous) {
-    let reused = 0;
+// Uses the AI's words for any card or tip whose numbers haven't changed since
+// they were written; everything else gets the built-in wording.
+function applyWording(computed, wording) {
+    let used = 0;
 
     const pick = (items, oldItems = []) =>
         items.map((item) => {
             const old = oldItems.find((o) => o.id === item.id && JSON.stringify(o.numbers) === JSON.stringify(item.numbers));
             if (!old) return item;
-            if (old.title !== item.title || old.body !== item.body) reused++;
+            if (old.title !== item.title || old.body !== item.body) used++;
             return { ...item, title: old.title, body: old.body };
         });
 
-    const cards = pick(computed.cards, previous?.cards);
-    const tips = pick(computed.tips, previous?.tips);
-    return { cards, tips, aiWritten: reused > 0 };
+    const cards = pick(computed.cards, wording?.cards);
+    const tips = pick(computed.tips, wording?.tips);
+    return { cards, tips, aiWritten: used > 0 };
+}
+
+// Asks the AI in the background. Its words are picked up by the app's next request.
+async function rewriteLater(computed, entry, styleIndex) {
+    const written = await writer.rewrite({ cards: computed.cards, tips: computed.tips, styleIndex });
+
+    if (written.aiWritten) {
+        entry.wording = { cards: written.cards, tips: written.tips };
+    } else {
+        entry.key = null; // try again after the pause
+    }
+
+    entry.pending = false;
 }
 
 const fingerprint = (value) => crypto.createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -72,38 +87,29 @@ router.get("/", async (req, res) => {
     });
 
     const key = fingerprint({ today, currency: req.user.currency, cards: computed.cards, tips: computed.tips });
-    const cached = cache.get(userId);
+    let entry = cache.get(userId);
 
-    if (cached?.key === key) {
-        return res.json(cached.response);
-    }
+    // The AI takes a few seconds, so nobody waits for it: the cards go out now
+    // with their built-in wording and the app asks again shortly for the new
+    // words. At most one AI round every 10 minutes per user, whether it worked
+    // or not. Too little data yet: just the "warming up" card, no AI needed.
+    const due = !entry || (entry.key !== key && !entry.pending && Date.now() - entry.aiAt >= MIN_AI_INTERVAL_MS);
 
-    // Ask the AI at most once every 10 minutes per user, whether it worked or
-    // not, so a busy AI never slows the Dashboard down on every visit.
-    // Too little data yet: just the "warming up" card, no need for the AI.
-    const mayAskAi = computed.enoughData && (!cached || Date.now() - cached.aiAt >= MIN_AI_INTERVAL_MS);
-    let written = mayAskAi ? null : reuseWording(computed, cached?.response);
+    if (gemini.isEnabled() && computed.enoughData && due) {
+        entry = { key, wording: entry?.wording ?? null, aiAt: Date.now(), pending: true };
+        remember(userId, entry);
 
-    if (!written) {
         // A different voice each day keeps the wording from feeling repetitive.
         const styleIndex = Math.floor(new Date(`${today}T00:00:00Z`).getTime() / 86_400_000) + userId;
-        written = await writer.rewrite({ cards: computed.cards, tips: computed.tips, styleIndex });
+        rewriteLater(computed, entry, styleIndex);
     }
 
-    const response = {
+    res.json({
         today,
         enoughData: computed.enoughData,
-        aiWritten: written.aiWritten,
-        cards: written.cards,
-        tips: written.tips,
-    };
-
-    if (mayAskAi) {
-        // Reuse only AI-written results; built-in wording is rebuilt every time.
-        remember(userId, { key: written.aiWritten ? key : null, response, aiAt: Date.now() });
-    }
-
-    res.json(response);
+        aiPending: Boolean(entry?.pending),
+        ...applyWording(computed, entry?.wording),
+    });
 });
 
 module.exports = router;

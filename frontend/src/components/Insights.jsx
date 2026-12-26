@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     BellRing,
     CalendarDays,
@@ -27,11 +27,16 @@ const ICONS = {
     start: Sparkles,
 };
 
+// The first answer has the app's own wording. If the AI is still rewording the
+// cards, ask again after these pauses until its words are ready.
+const AI_CHECK_DELAYS = [2000, 2000, 3000, 5000];
+
 // Insight cards and money tips worked out from the user's own history.
 // Re-fetched (after a short pause) whenever their expenses or income change.
 export function InsightsPanel({ expenses, incomes }) {
     const [state, setState] = useState({ status: "loading" });
     const [attempt, setAttempt] = useState(0);
+    const loadedOnce = useRef(false);
 
     // Changes whenever an entry is added, edited or removed.
     const signature = useMemo(() => {
@@ -41,12 +46,25 @@ export function InsightsPanel({ expenses, incomes }) {
 
     useEffect(() => {
         let active = true;
+        let timer;
 
-        const timer = setTimeout(() => {
+        const load = (checks) => {
             api.get(`/insights?today=${todayISO()}`)
-                .then((data) => active && setState({ status: "ready", data }))
+                .then((data) => {
+                    if (!active) return;
+
+                    loadedOnce.current = true;
+                    setState({ status: "ready", data });
+
+                    if (data.aiPending && checks < AI_CHECK_DELAYS.length) {
+                        timer = setTimeout(() => load(checks + 1), AI_CHECK_DELAYS[checks]);
+                    }
+                })
                 .catch((error) => active && setState((current) => (current.data ? current : { status: "error", message: error.message })));
-        }, 600);
+        };
+
+        // Straight away the first time; after that, wait for a pause in the changes.
+        timer = setTimeout(() => load(0), loadedOnce.current ? 600 : 0);
 
         return () => {
             active = false;
@@ -73,7 +91,14 @@ export function InsightsPanel({ expenses, incomes }) {
             {state.status === "loading" && (
                 <div className="insight-grid" aria-hidden="true">
                     {[0, 1, 2].map((i) => (
-                        <div className="insight-card skeleton" key={i} />
+                        <div className="insight-card skeleton" key={i}>
+                            <span className="insight-icon" />
+                            <span className="skeleton-lines">
+                                <i />
+                                <i />
+                                <i />
+                            </span>
+                        </div>
                     ))}
                 </div>
             )}
@@ -105,7 +130,8 @@ export function InsightsPanel({ expenses, incomes }) {
                                     <div className="insight-icon">
                                         <Icon size={18} />
                                     </div>
-                                    <div>
+                                    {/* The key replays the fade when the AI's wording arrives. */}
+                                    <div className="insight-words" key={card.title + card.body}>
                                         <h4>{card.title}</h4>
                                         <p>{card.body}</p>
                                     </div>
@@ -122,8 +148,10 @@ export function InsightsPanel({ expenses, incomes }) {
                             <ul>
                                 {data.tips.map((tip) => (
                                     <li key={tip.id}>
-                                        <strong>{tip.title}</strong>
-                                        <span>{tip.body}</span>
+                                        <span className="insight-words" key={tip.title + tip.body}>
+                                            <strong>{tip.title}</strong>
+                                            <span>{tip.body}</span>
+                                        </span>
                                     </li>
                                 ))}
                             </ul>

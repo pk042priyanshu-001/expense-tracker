@@ -7,7 +7,7 @@
 import { blobToBase64 } from "./image";
 
 export const MAX_RECORDING_SECONDS = 30;
-const SAMPLE_RATE = 16_000;
+export const SAMPLE_RATE = 16_000;
 
 const AudioContextClass = typeof window !== "undefined" ? window.AudioContext || window.webkitAudioContext : undefined;
 
@@ -23,7 +23,7 @@ export function canRecordAudio() {
 }
 
 // A message the user can act on when the microphone can't be opened.
-function microphoneError(error) {
+export function microphoneError(error) {
     if (error?.name === "NotAllowedError" || error?.name === "SecurityError") {
         return new Error("Microphone access is blocked. Allow it for this site in your browser settings, then try again.");
     }
@@ -96,10 +96,6 @@ async function toWav(blob) {
         context.close?.();
     }
 
-    if (decoded.duration < 0.6) {
-        throw new Error("That was too short. Hold on a moment longer after you start speaking.");
-    }
-
     // Mix down to mono and resample to 16 kHz.
     const seconds = Math.min(decoded.duration, MAX_RECORDING_SECONDS + 1);
     const offline = new OfflineAudioContext(1, Math.ceil(seconds * SAMPLE_RATE), SAMPLE_RATE);
@@ -107,7 +103,17 @@ async function toWav(blob) {
     source.buffer = decoded;
     source.connect(offline.destination);
     source.start();
-    const samples = (await offline.startRendering()).getChannelData(0);
+    return samplesToVoiceNote((await offline.startRendering()).getChannelData(0));
+}
+
+// Mono sound at SAMPLE_RATE -> { base64, mimeType, seconds }, or an error the
+// user can act on if there's nothing worth sending.
+export async function samplesToVoiceNote(samples) {
+    const seconds = samples.length / SAMPLE_RATE;
+
+    if (seconds < 0.6) {
+        throw new Error("That was too short. Hold on a moment longer after you start speaking.");
+    }
 
     // Don't spend one of the day's AI entries on silence.
     let loudest = 0;

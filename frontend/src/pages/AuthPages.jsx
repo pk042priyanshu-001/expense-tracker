@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { ArrowLeft, CircleCheck } from "lucide-react";
 import { api } from "../api";
@@ -7,9 +7,21 @@ import { AuthLayout } from "../components/AuthLayout";
 import { PasswordInput } from "../components/PasswordInput";
 
 // Shared submit handling: disables the button and shows the server's message on failure.
+// `slow` turns true when it's taking a while, usually because the server was asleep.
 function useSubmit(action) {
     const [pending, setPending] = useState(false);
+    const [slow, setSlow] = useState(false);
     const [error, setError] = useState(null);
+
+    useEffect(() => {
+        if (!pending) return undefined;
+
+        const timer = setTimeout(() => setSlow(true), 3000);
+        return () => {
+            clearTimeout(timer);
+            setSlow(false);
+        };
+    }, [pending]);
 
     const onSubmit = async (event) => {
         event.preventDefault();
@@ -25,7 +37,15 @@ function useSubmit(action) {
         }
     };
 
-    return { pending, error, onSubmit };
+    return { pending, slow, error, onSubmit };
+}
+
+function WakingNote({ show }) {
+    return (
+        <p className="waking-note" role="status">
+            {show && "Waking up the server. This can take up to a minute..."}
+        </p>
+    );
 }
 
 export function Login() {
@@ -38,7 +58,7 @@ export function Login() {
     // Go back to the page that sent you here, if any.
     const destination = location.state?.from?.pathname || "/";
 
-    const { pending, error, onSubmit } = useSubmit(async () => {
+    const { pending, slow, error, onSubmit } = useSubmit(async () => {
         await login(email, password);
         navigate(destination, { replace: true });
     });
@@ -86,6 +106,7 @@ export function Login() {
                 <button className="btn btn-primary" disabled={pending}>
                     {pending ? "Signing in..." : "Sign in"}
                 </button>
+                <WakingNote show={slow} />
             </form>
         </AuthLayout>
     );
@@ -99,7 +120,7 @@ export function Signup() {
 
     const set = (field) => (e) => setValues({ ...values, [field]: e.target.value });
 
-    const { pending, error, onSubmit } = useSubmit(async () => {
+    const { pending, slow, error, onSubmit } = useSubmit(async () => {
         await signup(values.name, values.email, values.password);
         toast.success("Account created. Welcome to Expensely!");
         navigate("/", { replace: true });
@@ -144,6 +165,7 @@ export function Signup() {
                 <button className="btn btn-primary" disabled={pending}>
                     {pending ? "Creating account..." : "Create account"}
                 </button>
+                <WakingNote show={slow} />
             </form>
         </AuthLayout>
     );
